@@ -1,0 +1,1868 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>WhisperData • Dataset Manager</title>
+
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/papaparse@5.4.1/papaparse.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<style>
+body{margin:0;font-family:Inter;background:#0b0f19;color:#e2e8f0}
+
+/* SIDEBAR */
+.sidebar{
+width:260px;height:100vh;position:fixed;background:#020617;padding:20px
+}
+.nav-link{
+color:#94a3b8;display:block;padding:10px;border-radius:8px;
+transition:.3s;text-decoration:none;margin-bottom:5px;
+}
+.nav-link:hover{background:#111827;color:#00c6ff}
+.nav-link.active{
+background:#00c6ff;color:black;font-weight:bold;
+}
+
+.main{margin-left:270px;padding:25px}
+
+/* GLASS */
+.glass{
+background:rgba(255,255,255,0.05);
+border:1px solid rgba(0,198,255,0.15);
+border-radius:16px;
+padding:18px;margin-bottom:15px;
+backdrop-filter:blur(8px);
+animation:fade .4s ease;
+}
+
+/* DATASET CARD */
+.dataset-card{
+background:#111827;padding:14px;border-radius:12px;
+cursor:pointer;transition:.3s;position:relative;
+}
+.dataset-card:hover{transform:translateY(-5px) scale(1.02)}
+.dataset-card.active{
+border:1px solid #00c6ff;
+box-shadow:0 0 15px rgba(0,198,255,0.5);
+}
+
+/* ACTIONS */
+.actions{
+position:absolute;right:10px;top:10px;display:flex;gap:5px;
+}
+.actions button{font-size:12px}
+
+/* KPI */
+.kpi{font-size:20px;font-weight:bold;text-align:center}
+
+/* LOADER */
+.loader{
+height:4px;
+background:linear-gradient(90deg,#00c6ff,#0072ff);
+animation:load 1s infinite;
+display:none
+}
+@keyframes load{0%{width:0}50%{width:80%}100%{width:0}}
+
+/* CHIP */
+.chips span{
+background:#00c6ff;color:black;
+padding:5px 10px;border-radius:10px;
+margin:3px;display:inline-block;cursor:pointer
+}
+
+@keyframes fade{
+from{opacity:0;transform:translateY(10px)}
+to{opacity:1}
+}
+
+
+
+
+
+<style>
+
+/* ===== GLOBAL ===== */
+
+body{
+background:
+radial-gradient(circle at top left,#0f172a,#020617 45%,#000);
+min-height:100vh;
+overflow-x:hidden;
+position:relative;
+}
+
+/* ===== ANIMATED GRID ===== */
+
+.grid-bg{
+position:fixed;
+inset:0;
+background-image:
+linear-gradient(rgba(255,255,255,.03) 1px, transparent 1px),
+linear-gradient(90deg, rgba(255,255,255,.03) 1px, transparent 1px);
+background-size:40px 40px;
+z-index:-3;
+opacity:.25;
+}
+
+/* ===== FLOATING ORBS ===== */
+
+.bg-orb{
+position:fixed;
+border-radius:50%;
+filter:blur(90px);
+opacity:.35;
+animation:float 10s infinite ease-in-out;
+z-index:-2;
+}
+
+.orb1{
+width:350px;
+height:350px;
+background:#00c6ff;
+top:-100px;
+left:-100px;
+}
+
+.orb2{
+width:300px;
+height:300px;
+background:#7c3aed;
+bottom:-100px;
+right:-100px;
+animation-delay:3s;
+}
+
+@keyframes float{
+0%,100%{
+transform:translateY(0px) translateX(0px);
+}
+50%{
+transform:translateY(-30px) translateX(20px);
+}
+}
+
+/* ===== SIDEBAR ===== */
+
+.sidebar{
+background:
+linear-gradient(
+180deg,
+rgba(15,23,42,.95),
+rgba(2,6,23,.95)
+);
+
+backdrop-filter:blur(20px);
+border-right:1px solid rgba(255,255,255,.08);
+box-shadow:
+0 0 40px rgba(0,198,255,.08);
+}
+
+.sidebar h2{
+font-weight:800;
+font-size:28px;
+letter-spacing:1px;
+text-shadow:0 0 15px #00c6ff;
+}
+
+/* ===== NAV ===== */
+
+.nav-link{
+position:relative;
+overflow:hidden;
+font-weight:500;
+}
+
+.nav-link::before{
+content:"";
+position:absolute;
+left:-100%;
+top:0;
+width:100%;
+height:100%;
+background:
+linear-gradient(
+90deg,
+transparent,
+rgba(255,255,255,.12),
+transparent
+);
+
+transition:.6s;
+}
+
+.nav-link:hover::before{
+left:100%;
+}
+
+.nav-link.active{
+background:
+linear-gradient(
+90deg,
+#00c6ff,
+#0072ff
+);
+
+box-shadow:
+0 0 25px rgba(0,198,255,.5);
+}
+
+/* ===== HERO ===== */
+
+.hero-title{
+display:flex;
+justify-content:space-between;
+align-items:center;
+margin-bottom:25px;
+}
+
+.hero-title h1{
+font-size:38px;
+font-weight:800;
+margin:0;
+background:linear-gradient(90deg,#fff,#00c6ff);
+-webkit-background-clip:text;
+-webkit-text-fill-color:transparent;
+}
+
+.hero-title p{
+color:#94a3b8;
+margin-top:5px;
+}
+
+/* ===== AI STATUS ===== */
+
+.ai-status{
+display:flex;
+align-items:center;
+gap:10px;
+padding:10px 18px;
+border-radius:30px;
+
+background:
+rgba(255,255,255,.05);
+
+border:
+1px solid rgba(0,198,255,.2);
+
+backdrop-filter:blur(12px);
+}
+
+.pulse{
+width:12px;
+height:12px;
+background:#00ff99;
+border-radius:50%;
+box-shadow:0 0 15px #00ff99;
+animation:pulse 1.5s infinite;
+}
+
+@keyframes pulse{
+0%{transform:scale(1);opacity:1}
+50%{transform:scale(1.5);opacity:.5}
+100%{transform:scale(1);opacity:1}
+}
+
+/* ===== GLASS ===== */
+
+.glass{
+background:
+rgba(255,255,255,.05);
+
+backdrop-filter:blur(20px);
+
+border:
+1px solid rgba(255,255,255,.08);
+
+box-shadow:
+0 8px 32px rgba(0,0,0,.25);
+
+transition:.35s ease;
+position:relative;
+overflow:hidden;
+}
+
+.glass::before{
+content:"";
+position:absolute;
+inset:0;
+background:
+linear-gradient(
+120deg,
+transparent,
+rgba(255,255,255,.04),
+transparent
+);
+
+transform:translateX(-100%);
+transition:.8s;
+}
+
+.glass:hover::before{
+transform:translateX(100%);
+}
+
+.glass:hover{
+transform:translateY(-6px);
+box-shadow:
+0 0 40px rgba(0,198,255,.18);
+}
+
+/* ===== DATASET CARD ===== */
+
+.dataset-card{
+background:
+linear-gradient(
+145deg,
+rgba(17,24,39,.95),
+rgba(15,23,42,.9)
+);
+
+border:
+1px solid rgba(255,255,255,.06);
+
+backdrop-filter:blur(14px);
+
+margin-bottom:14px;
+overflow:hidden;
+}
+
+.dataset-card::after{
+content:"";
+position:absolute;
+inset:0;
+background:
+linear-gradient(
+120deg,
+transparent,
+rgba(255,255,255,.06),
+transparent
+);
+
+transform:translateX(-100%);
+transition:1s;
+}
+
+.dataset-card:hover::after{
+transform:translateX(100%);
+}
+
+.dataset-card.active{
+border:1px solid #00c6ff;
+
+box-shadow:
+0 0 30px rgba(0,198,255,.35);
+}
+
+/* ===== BUTTONS ===== */
+
+.btn{
+border:none;
+border-radius:12px;
+font-weight:600;
+transition:.3s;
+}
+
+.btn-primary{
+background:
+linear-gradient(
+90deg,
+#00c6ff,
+#0072ff
+);
+
+box-shadow:
+0 0 20px rgba(0,198,255,.3);
+}
+
+.btn-primary:hover{
+transform:translateY(-2px) scale(1.02);
+}
+
+/* ===== INPUTS ===== */
+
+.form-control,
+.form-select{
+background:
+rgba(255,255,255,.04);
+
+border:
+1px solid rgba(255,255,255,.08);
+
+color:#fff;
+
+backdrop-filter:blur(12px);
+}
+
+.form-control:focus,
+.form-select:focus{
+border-color:#00c6ff;
+box-shadow:
+0 0 20px rgba(0,198,255,.25);
+background:
+rgba(255,255,255,.06);
+color:#fff;
+}
+
+/* ===== KPI ===== */
+
+.kpi{
+padding:22px;
+font-size:28px;
+font-weight:800;
+
+background:
+linear-gradient(
+145deg,
+rgba(0,198,255,.12),
+rgba(255,255,255,.03)
+);
+}
+
+.kpi div{
+font-size:14px;
+font-weight:500;
+color:#94a3b8;
+margin-bottom:8px;
+}
+
+/* ===== TABLE ===== */
+
+.table{
+margin:0;
+border-radius:14px;
+overflow:hidden;
+}
+
+.table th{
+background:#020617;
+position:sticky;
+top:0;
+}
+
+.table td{
+border-color:rgba(255,255,255,.05);
+}
+
+.table tr:hover{
+background:
+rgba(0,198,255,.08);
+}
+
+/* ===== CHIPS ===== */
+
+.chips span{
+background:
+linear-gradient(
+90deg,
+#00c6ff,
+#0072ff
+);
+
+color:white;
+font-weight:600;
+padding:8px 14px;
+
+box-shadow:
+0 0 18px rgba(0,198,255,.3);
+
+transition:.3s;
+}
+
+.chips span:hover{
+transform:scale(1.05);
+}
+
+/* ===== LOADER ===== */
+
+.loader{
+height:5px;
+border-radius:30px;
+
+background:
+linear-gradient(
+90deg,
+#00c6ff,
+#7c3aed,
+#00c6ff
+);
+
+background-size:200% 100%;
+
+animation:
+loaderMove 1.2s linear infinite;
+}
+
+@keyframes loaderMove{
+0%{background-position:0%}
+100%{background-position:200%}
+}
+
+</style>
+
+
+
+</head>
+
+<body>
+    {% include 'navbar.html' %}
+
+<!-- SIDEBAR -->
+<div class="sidebar">
+<h2 style="color:#00c6ff">WhisperData</h2>
+
+<a href="{% url 'datasets' %}" class="nav-link active">🚀 Dataset Manager</a>
+<a href="{% url 'dashboard' %}" class="nav-link">📈 Dashboard</a>
+<a href="{% url 'ai_insights' %}" class="nav-link">🤖 WhisperIQ</a>
+
+</div>
+
+<div class="main">
+
+<h3>Dataset Manager</h3>
+
+<!-- UPLOAD -->
+<div class="glass">
+<input type="file" id="file" class="form-control mb-2">
+<button class="btn btn-primary" onclick="upload()">Upload Dataset</button>
+<div id="loader" class="loader mt-2"></div>
+</div>
+
+<!-- LIST -->
+<div id="list" class="mb-3"></div>
+
+<!-- KPI -->
+<div class="row g-3" id="kpis"></div>
+
+<!-- FILTER -->
+<div class="glass">
+<input type="text" id="search" class="form-control mb-2" placeholder="Search..." oninput="applyAll()">
+
+<div class="d-flex gap-2">
+<select id="filterCol" class="form-select"></select>
+<input type="text" id="filterVal" class="form-control" placeholder="Value">
+<button class="btn btn-outline-info" onclick="addFilter()">Add</button>
+</div>
+
+<div id="chips" class="chips mt-2"></div>
+
+<div class="mt-2">
+<button class="btn btn-warning btn-sm" onclick="removeNulls()">Remove Nulls</button>
+<button class="btn btn-danger btn-sm" onclick="removeDuplicates()">Remove Duplicates</button>
+</div>
+</div>
+
+<!-- PREVIEW -->
+<div class="glass">
+<h5>Preview</h5>
+<table id="preview" class="table table-dark table-sm"></table>
+</div>
+
+<!-- AI -->
+<div class="glass">
+<h5>AI Insight</h5>
+<p id="ai"></p>
+</div>
+
+<!-- CHART -->
+<div class="glass">
+<canvas id="chart"></canvas>
+</div>
+
+</div>
+
+<script>
+
+let datasets = JSON.parse(localStorage.getItem("datasets")) || [];
+let current=null,currentIndex=null,filters=[],chart=null;
+
+/* ================= UPLOAD ================= */
+function upload(){
+let file=document.getElementById('file').files[0];
+if(!file) return alert("Select file");
+
+document.getElementById('loader').style.display="block";
+
+Papa.parse(file,{
+header:true,
+skipEmptyLines:true,
+dynamicTyping:true,
+complete:function(res){
+
+let data=res.data.filter(r => r && Object.values(r).some(v=>v!=="" && v!==null));
+
+if(!data.length){
+alert("Invalid dataset");
+document.getElementById('loader').style.display="none";
+return;
+}
+
+if(data.length>2000) data=data.slice(0,2000);
+
+let seen=new Set();
+data=data.filter(r=>{
+let k=Object.values(r).join("|");
+if(seen.has(k)) return false;
+seen.add(k);
+return true;
+});
+
+datasets.push({name:file.name,data:data});
+save();
+
+select(datasets.length-1);
+
+document.getElementById('file').value="";
+document.getElementById('loader').style.display="none";
+}
+});
+}
+
+/* ================= RENDER ================= */
+function render(){
+let html="";
+datasets.forEach((d,i)=>{
+html+=`
+<div class="dataset-card ${i===currentIndex?'active':''}" onclick="select(${i})">
+<b>${d.name}</b> (${d.data.length} rows)
+
+<div class="actions">
+<button class="btn btn-warning btn-sm" onclick="renameDataset(event,${i})">✏️</button>
+<button class="btn btn-danger btn-sm" onclick="deleteDataset(event,${i})">🗑</button>
+</div>
+</div>`;
+});
+document.getElementById('list').innerHTML=html;
+}
+
+/* ================= SELECT ================= */
+function select(i){
+currentIndex=i;
+current=datasets[i];
+filters=[];
+loadFilters();
+applyAll();
+render();
+}
+
+/* ================= DELETE ================= */
+function deleteDataset(e,i){
+e.stopPropagation();
+
+if(!confirm("Delete dataset?")) return;
+
+datasets.splice(i,1);
+save();
+
+if(datasets.length===0){
+current=null;
+currentIndex=null;
+clearUI();
+}else{
+currentIndex=0;
+select(0);
+}
+
+render();
+}
+
+/* ================= RENAME ================= */
+function renameDataset(e,i){
+e.stopPropagation();
+let name=prompt("Rename dataset:",datasets[i].name);
+if(name){
+datasets[i].name=name;
+save();
+}
+}
+
+/* ================= FILTER ================= */
+function loadFilters(){
+if(!current) return;
+let cols=Object.keys(current.data[0]);
+let sel=document.getElementById('filterCol');
+sel.innerHTML="";
+cols.forEach(c=> sel.innerHTML+=`<option>${c}</option>`);
+}
+
+function addFilter(){
+let col=document.getElementById('filterCol').value;
+let val=document.getElementById('filterVal').value;
+if(!val) return;
+
+filters.push({col,val});
+renderChips();
+applyAll();
+}
+
+function renderChips(){
+let html="";
+filters.forEach((f,i)=>{
+html+=`<span onclick="removeFilter(${i})">${f.col}:${f.val} ✖</span>`;
+});
+document.getElementById('chips').innerHTML=html;
+}
+
+function removeFilter(i){
+filters.splice(i,1);
+renderChips();
+applyAll();
+}
+
+/* ================= APPLY ================= */
+function applyAll(){
+if(!current) return;
+
+let search=document.getElementById('search').value.toLowerCase();
+
+let filtered=current.data.filter(r=>{
+let s=Object.values(r).some(v=>String(v).toLowerCase().includes(search));
+let multi=filters.every(f=>String(r[f.col])===f.val);
+return s && multi;
+});
+
+showPreview(filtered);
+showKPIs(filtered);
+generateAI(filtered);
+drawChart(filtered);
+}
+
+/* ================= PREVIEW ================= */
+function showPreview(data){
+if(!data.length){
+document.getElementById('preview').innerHTML="";
+return;
+}
+
+let keys=Object.keys(data[0]);
+let html="<tr>";
+keys.forEach(k=>html+=`<th>${k}</th>`);
+html+="</tr>";
+
+data.slice(0,10).forEach(r=>{
+html+="<tr>";
+keys.forEach(k=>html+=`<td>${r[k]}</td>`);
+html+="</tr>";
+});
+
+document.getElementById('preview').innerHTML=html;
+}
+
+/* ================= AI ================= */
+function generateAI(data){
+if(!data.length) return;
+
+let cols=Object.keys(data[0]);
+let textCol=cols.find(c=>typeof data[0][c]==="string");
+let numCol=cols.find(c=>typeof data[0][c]==="number");
+
+if(!textCol||!numCol){
+document.getElementById('ai').innerText="Not enough structured data";
+return;
+}
+
+let group={};
+data.forEach(r=>{
+group[r[textCol]]=(group[r[textCol]]||0)+r[numCol];
+});
+
+let sorted=Object.entries(group).sort((a,b)=>b[1]-a[1]);
+let total=Object.values(group).reduce((a,b)=>a+b,0);
+
+document.getElementById('ai').innerText =
+`${sorted[0][0]} dominates with ${(sorted[0][1]/total*100).toFixed(1)}% contribution.`;
+}
+
+/* ================= CHART ================= */
+function drawChart(data){
+if(!data.length) return;
+
+let cols=Object.keys(data[0]);
+let textCol=cols.find(c=>typeof data[0][c]==="string");
+let numCol=cols.find(c=>typeof data[0][c]==="number");
+if(!textCol||!numCol) return;
+
+let group={};
+data.forEach(r=>{
+group[r[textCol]]=(group[r[textCol]]||0)+r[numCol];
+});
+
+if(chart) chart.destroy();
+
+chart=new Chart(document.getElementById('chart'),{
+type:'bar',
+data:{labels:Object.keys(group),datasets:[{data:Object.values(group)}]},
+options:{animation:{duration:900}}
+});
+}
+
+/* ================= CLEAN ================= */
+function removeNulls(){
+if(!current) return;
+current.data=current.data.filter(r=>Object.values(r).every(v=>v!==""&&v!==null));
+save();applyAll();
+}
+
+function removeDuplicates(){
+if(!current) return;
+let seen=new Set();
+current.data=current.data.filter(r=>{
+let k=Object.values(r).join("|");
+if(seen.has(k)) return false;
+seen.add(k);return true;
+});
+save();applyAll();
+}
+
+/* ================= CLEAR UI ================= */
+function clearUI(){
+document.getElementById('preview').innerHTML="";
+document.getElementById('kpis').innerHTML="";
+document.getElementById('ai').innerText="";
+}
+
+/* ================= SAVE ================= */
+function save(){
+localStorage.setItem("datasets",JSON.stringify(datasets));
+render();
+}
+
+render();
+
+</script>
+
+</body>
+
+<!-- =========================================
+   PREMIUM FOOTER
+========================================= -->
+
+<footer class="footer">
+
+<div class="brand">
+DataWhisper
+</div>
+
+<div class="live-stats">
+
+<div class="stat-box">
+<small>Users</small>
+<span id="footerUsers">0</span>
+</div>
+
+<div class="stat-box">
+<small>Datasets</small>
+<span id="footerDatasets">0</span>
+</div>
+
+<div class="stat-box">
+<small>Insights</small>
+<span id="footerInsights">0</span>
+</div>
+
+</div>
+
+<div class="footer-links">
+
+<a href="#">Privacy</a>
+
+<a href="#">Terms</a>
+
+<a href="#">Support</a>
+
+</div>
+
+</footer>
+
+<style>
+
+/* =========================================
+   FOOTER
+========================================= */
+
+.footer{
+
+margin-top:40px;
+
+width:100%;
+
+padding:18px 28px;
+
+display:flex;
+
+justify-content:space-between;
+
+align-items:center;
+
+background:
+rgba(15,23,42,0.72);
+
+backdrop-filter:blur(20px);
+
+border:
+1px solid rgba(255,255,255,0.08);
+
+border-radius:20px;
+
+font-size:13px;
+
+color:#cbd5e1;
+
+position:relative;
+
+overflow:hidden;
+
+}
+
+/* glow */
+
+.footer::before{
+
+content:'';
+
+position:absolute;
+
+width:280px;
+height:280px;
+
+background:
+radial-gradient(circle,
+rgba(0,198,255,0.12),
+transparent 70%);
+
+top:-120px;
+right:-120px;
+
+pointer-events:none;
+
+animation:footerGlow 8s ease-in-out infinite;
+
+}
+
+@keyframes footerGlow{
+
+0%,100%{
+transform:translateY(0px);
+}
+
+50%{
+transform:translateY(20px);
+}
+
+}
+
+/* =========================================
+   BRAND
+========================================= */
+
+.footer .brand{
+
+font-weight:700;
+
+font-size:16px;
+
+background:
+linear-gradient(
+90deg,
+#00c6ff,
+#0072ff
+);
+
+-webkit-background-clip:text;
+-webkit-text-fill-color:transparent;
+
+z-index:2;
+
+}
+
+/* =========================================
+   LIVE STATS
+========================================= */
+
+.live-stats{
+
+display:flex;
+
+gap:24px;
+
+align-items:center;
+
+z-index:2;
+
+}
+
+.stat-box{
+
+text-align:center;
+
+padding:10px 16px;
+
+border-radius:16px;
+
+background:
+rgba(255,255,255,0.04);
+
+border:
+1px solid rgba(255,255,255,0.06);
+
+transition:0.35s;
+
+min-width:95px;
+
+}
+
+.stat-box:hover{
+
+transform:translateY(-4px);
+
+background:
+rgba(0,198,255,0.08);
+
+box-shadow:
+0 0 18px rgba(0,198,255,0.18);
+
+}
+
+.stat-box small{
+
+display:block;
+
+font-size:11px;
+
+color:#94a3b8;
+
+margin-bottom:4px;
+
+}
+
+.stat-box span{
+
+font-size:15px;
+
+font-weight:700;
+
+color:#00c6ff;
+
+}
+
+/* =========================================
+   FOOTER LINKS
+========================================= */
+
+.footer-links{
+
+z-index:2;
+
+}
+
+.footer-links a{
+
+color:#94a3b8;
+
+text-decoration:none;
+
+margin-left:14px;
+
+transition:0.3s;
+
+font-weight:500;
+
+}
+
+.footer-links a:hover{
+
+color:#00c6ff;
+
+}
+
+/* =========================================
+   MOBILE
+========================================= */
+
+@media(max-width:768px){
+
+.footer{
+
+flex-direction:column;
+
+gap:18px;
+
+text-align:center;
+
+padding:20px;
+
+}
+
+.live-stats{
+
+flex-wrap:wrap;
+
+justify-content:center;
+
+}
+
+.footer-links a{
+
+margin:0 8px;
+
+}
+
+}
+
+</style>
+
+<script>
+
+let datasets = JSON.parse(localStorage.getItem("datasets")) || [];
+
+let current = null;
+let currentIndex = null;
+let filters = [];
+let chart = null;
+
+/* =========================================
+UPLOAD DATASET
+========================================= */
+
+function upload(){
+
+let file = document.getElementById('file').files[0];
+
+if(!file){
+alert("Select CSV File");
+return;
+}
+
+document.getElementById("loader").style.display = "block";
+
+Papa.parse(file,{
+
+header:true,
+skipEmptyLines:true,
+dynamicTyping:true,
+
+complete:function(res){
+
+let data = res.data.filter(row => {
+
+return row &&
+Object.values(row).some(v =>
+v !== "" &&
+v !== null &&
+v !== undefined
+);
+
+});
+
+if(data.length === 0){
+
+alert("Invalid Dataset");
+
+document.getElementById("loader").style.display = "none";
+
+return;
+
+}
+
+/* limit rows */
+
+if(data.length > 3000){
+data = data.slice(0,3000);
+}
+
+/* remove duplicates */
+
+let seen = new Set();
+
+data = data.filter(row=>{
+
+let key = JSON.stringify(row);
+
+if(seen.has(key)){
+return false;
+}
+
+seen.add(key);
+
+return true;
+
+});
+
+datasets.push({
+
+name:file.name,
+data:data
+
+});
+
+saveDatasets();
+
+selectDataset(datasets.length - 1);
+
+document.getElementById("file").value = "";
+
+document.getElementById("loader").style.display = "none";
+
+}
+
+});
+
+}
+
+/* =========================================
+RENDER DATASETS
+========================================= */
+
+function renderDatasets(){
+
+let html = "";
+
+datasets.forEach((dataset,index)=>{
+
+html += `
+
+<div class="dataset-card ${index===currentIndex ? 'active' : ''}"
+
+onclick="selectDataset(${index})">
+
+<b>${dataset.name}</b>
+
+<div style="margin-top:6px;font-size:13px;color:#94a3b8">
+${dataset.data.length} rows
+</div>
+
+<div class="actions">
+
+<button
+class="btn btn-warning btn-sm"
+onclick="renameDataset(event,${index})">
+✏️
+</button>
+
+<button
+class="btn btn-danger btn-sm"
+onclick="deleteDataset(event,${index})">
+🗑
+</button>
+
+</div>
+
+</div>
+
+`;
+
+});
+
+document.getElementById("list").innerHTML = html;
+
+}
+
+/* =========================================
+SELECT DATASET
+========================================= */
+
+function selectDataset(index){
+
+currentIndex = index;
+
+current = datasets[index];
+
+filters = [];
+
+renderFilterColumns();
+
+renderFilterChips();
+
+applyAll();
+
+renderDatasets();
+
+}
+
+/* =========================================
+FILTER COLUMN
+========================================= */
+
+function renderFilterColumns(){
+
+if(!current || !current.data.length){
+return;
+}
+
+let cols = Object.keys(current.data[0]);
+
+let html = "";
+
+cols.forEach(col=>{
+
+html += `<option value="${col}">${col}</option>`;
+
+});
+
+document.getElementById("filterCol").innerHTML = html;
+
+}
+
+/* =========================================
+ADD FILTER
+========================================= */
+
+function addFilter(){
+
+if(!current) return;
+
+let col = document.getElementById("filterCol").value;
+
+let val = document.getElementById("filterVal").value;
+
+if(!val) return;
+
+filters.push({
+
+col:col,
+val:val.toLowerCase()
+
+});
+
+document.getElementById("filterVal").value = "";
+
+renderFilterChips();
+
+applyAll();
+
+}
+
+/* =========================================
+FILTER CHIPS
+========================================= */
+
+function renderFilterChips(){
+
+let html = "";
+
+filters.forEach((filter,index)=>{
+
+html += `
+
+<span onclick="removeFilter(${index})">
+
+${filter.col}: ${filter.val} ✖
+
+</span>
+
+`;
+
+});
+
+document.getElementById("chips").innerHTML = html;
+
+}
+
+function removeFilter(index){
+
+filters.splice(index,1);
+
+renderFilterChips();
+
+applyAll();
+
+}
+
+/* =========================================
+SEARCH + FILTER
+========================================= */
+
+function applyAll(){
+
+if(!current || !current.data.length){
+
+clearUI();
+
+return;
+
+}
+
+let searchValue =
+document.getElementById("search")
+.value
+.toLowerCase();
+
+let filtered = current.data.filter(row=>{
+
+/* search */
+
+let matchSearch = Object.values(row).some(v =>
+
+String(v || "")
+.toLowerCase()
+.includes(searchValue)
+
+);
+
+/* filters */
+
+let matchFilters = filters.every(f =>
+
+String(row[f.col] || "")
+.toLowerCase()
+.includes(f.val)
+
+);
+
+return matchSearch && matchFilters;
+
+});
+
+/* render everything */
+
+showPreview(filtered);
+
+showKPIs(filtered);
+
+generateAI(filtered);
+
+drawChart(filtered);
+
+}
+
+/* =========================================
+SHOW PREVIEW
+========================================= */
+
+function showPreview(data){
+
+let table = document.getElementById("preview");
+
+if(!data.length){
+
+table.innerHTML = `
+<tr>
+<td class="text-center p-4">
+No data found
+</td>
+</tr>
+`;
+
+return;
+
+}
+
+let cols = Object.keys(data[0]);
+
+let html = "<thead><tr>";
+
+cols.forEach(col=>{
+
+html += `<th>${col}</th>`;
+
+});
+
+html += "</tr></thead><tbody>";
+
+data.slice(0,10).forEach(row=>{
+
+html += "<tr>";
+
+cols.forEach(col=>{
+
+html += `<td>${row[col] ?? ""}</td>`;
+
+});
+
+html += "</tr>";
+
+});
+
+html += "</tbody>";
+
+table.innerHTML = html;
+
+}
+
+/* =========================================
+KPIs
+========================================= */
+
+function showKPIs(data){
+
+if(!data.length){
+
+document.getElementById("kpis").innerHTML = "";
+
+return;
+
+}
+
+let rows = data.length;
+
+let cols = Object.keys(data[0]).length;
+
+let nums = [];
+
+data.forEach(row=>{
+
+Object.values(row).forEach(v=>{
+
+if(typeof v === "number"){
+nums.push(v);
+}
+
+});
+
+});
+
+let max = nums.length ? Math.max(...nums) : 0;
+
+let avg = nums.length
+? (nums.reduce((a,b)=>a+b,0)/nums.length).toFixed(2)
+: 0;
+
+document.getElementById("kpis").innerHTML = `
+
+<div class="col-md-3">
+<div class="glass kpi">
+<div>Rows</div>
+${rows}
+</div>
+</div>
+
+<div class="col-md-3">
+<div class="glass kpi">
+<div>Columns</div>
+${cols}
+</div>
+</div>
+
+<div class="col-md-3">
+<div class="glass kpi">
+<div>Max Value</div>
+${max}
+</div>
+</div>
+
+<div class="col-md-3">
+<div class="glass kpi">
+<div>Average</div>
+${avg}
+</div>
+</div>
+
+`;
+
+}
+
+/* =========================================
+AI INSIGHT
+========================================= */
+
+function generateAI(data){
+
+let ai = document.getElementById("ai");
+
+if(!data.length){
+
+ai.innerText = "No dataset selected";
+
+return;
+
+}
+
+let cols = Object.keys(data[0]);
+
+let textCol = cols.find(c =>
+typeof data[0][c] === "string"
+);
+
+let numCol = cols.find(c =>
+typeof data[0][c] === "number"
+);
+
+if(!textCol || !numCol){
+
+ai.innerText =
+"Dataset does not contain enough numeric/text columns for AI analysis.";
+
+return;
+
+}
+
+let group = {};
+
+data.forEach(row=>{
+
+let key = row[textCol];
+
+let val = Number(row[numCol]) || 0;
+
+group[key] = (group[key] || 0) + val;
+
+});
+
+let sorted = Object.entries(group)
+.sort((a,b)=>b[1]-a[1]);
+
+if(!sorted.length){
+
+ai.innerText = "No insight generated.";
+
+return;
+
+}
+
+let total = Object.values(group)
+.reduce((a,b)=>a+b,0);
+
+ai.innerHTML = `
+
+<b>${sorted[0][0]}</b>
+is leading with
+<b>${((sorted[0][1]/total)*100).toFixed(1)}%</b>
+contribution.
+
+`;
+
+}
+
+/* =========================================
+CHART
+========================================= */
+
+function drawChart(data){
+
+if(chart){
+chart.destroy();
+}
+
+if(!data.length){
+return;
+}
+
+let cols = Object.keys(data[0]);
+
+let textCol = cols.find(c =>
+typeof data[0][c] === "string"
+);
+
+let numCol = cols.find(c =>
+typeof data[0][c] === "number"
+);
+
+if(!textCol || !numCol){
+return;
+}
+
+let grouped = {};
+
+data.forEach(row=>{
+
+let key = row[textCol];
+
+let val = Number(row[numCol]) || 0;
+
+grouped[key] = (grouped[key] || 0) + val;
+
+});
+
+chart = new Chart(
+
+document.getElementById("chart"),
+
+{
+
+type:"bar",
+
+data:{
+
+labels:Object.keys(grouped),
+
+datasets:[{
+
+label:numCol,
+
+data:Object.values(grouped),
+
+borderWidth:1
+
+}]
+
+},
+
+options:{
+
+responsive:true,
+
+plugins:{
+legend:{
+display:true
+}
+},
+
+animation:{
+duration:1000
+}
+
+}
+
+}
+
+);
+
+}
+
+/* =========================================
+REMOVE NULLS
+========================================= */
+
+function removeNulls(){
+
+if(!current) return;
+
+current.data = current.data.filter(row =>
+
+Object.values(row).every(v =>
+
+v !== null &&
+v !== "" &&
+v !== undefined
+
+)
+
+);
+
+saveDatasets();
+
+applyAll();
+
+}
+
+/* =========================================
+REMOVE DUPLICATES
+========================================= */
+
+function removeDuplicates(){
+
+if(!current) return;
+
+let seen = new Set();
+
+current.data = current.data.filter(row=>{
+
+let key = JSON.stringify(row);
+
+if(seen.has(key)){
+return false;
+}
+
+seen.add(key);
+
+return true;
+
+});
+
+saveDatasets();
+
+applyAll();
+
+}
+
+/* =========================================
+DELETE DATASET
+========================================= */
+
+function deleteDataset(e,index){
+
+e.stopPropagation();
+
+if(!confirm("Delete dataset?")){
+return;
+}
+
+datasets.splice(index,1);
+
+saveDatasets();
+
+if(datasets.length){
+
+selectDataset(0);
+
+}else{
+
+current = null;
+currentIndex = null;
+
+clearUI();
+
+}
+
+renderDatasets();
+
+}
+
+/* =========================================
+RENAME DATASET
+========================================= */
+
+function renameDataset(e,index){
+
+e.stopPropagation();
+
+let name = prompt(
+"Rename Dataset",
+datasets[index].name
+);
+
+if(!name) return;
+
+datasets[index].name = name;
+
+saveDatasets();
+
+renderDatasets();
+
+}
+
+/* =========================================
+CLEAR UI
+========================================= */
+
+function clearUI(){
+
+document.getElementById("preview").innerHTML = "";
+
+document.getElementById("kpis").innerHTML = "";
+
+document.getElementById("ai").innerHTML = "";
+
+if(chart){
+chart.destroy();
+}
+
+}
+
+/* =========================================
+SAVE
+========================================= */
+
+function saveDatasets(){
+
+localStorage.setItem(
+"datasets",
+JSON.stringify(datasets)
+);
+
+}
+
+/* =========================================
+INIT
+========================================= */
+
+renderDatasets();
+
+if(datasets.length){
+selectDataset(0);
+}
+
+</script>
+</html>

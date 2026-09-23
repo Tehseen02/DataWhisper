@@ -1,0 +1,964 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>WhisperData • Upgrade Plan</title>
+
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+
+<style>
+
+*{
+margin:0;
+padding:0;
+box-sizing:border-box;
+font-family:'Inter',sans-serif;
+}
+
+body{
+background:
+radial-gradient(circle at top left, rgba(0,198,255,0.16), transparent 30%),
+radial-gradient(circle at bottom right, rgba(0,114,255,0.15), transparent 30%),
+#050816;
+
+min-height:100vh;
+overflow-x:hidden;
+color:white;
+}
+
+/* BACKGROUND GLOW */
+
+body::before{
+content:'';
+position:fixed;
+width:500px;
+height:500px;
+background:radial-gradient(circle, rgba(0,198,255,0.18), transparent 70%);
+top:-150px;
+right:-100px;
+animation:floatGlow 8s ease-in-out infinite;
+z-index:0;
+}
+
+body::after{
+content:'';
+position:fixed;
+width:450px;
+height:450px;
+background:radial-gradient(circle, rgba(0,114,255,0.16), transparent 70%);
+bottom:-150px;
+left:-100px;
+animation:floatGlow2 10s ease-in-out infinite;
+z-index:0;
+}
+
+@keyframes floatGlow{
+0%,100%{
+transform:translateY(0px);
+}
+50%{
+transform:translateY(30px);
+}
+}
+
+@keyframes floatGlow2{
+0%,100%{
+transform:translateY(0px);
+}
+50%{
+transform:translateY(-30px);
+}
+}
+
+/* SCROLLBAR */
+
+::-webkit-scrollbar{
+width:10px;
+}
+
+::-webkit-scrollbar-track{
+background:#020617;
+}
+
+::-webkit-scrollbar-thumb{
+background:linear-gradient(#00c6ff,#0072ff);
+border-radius:20px;
+}
+
+/* SIDEBAR */
+
+.sidebar{
+position:fixed;
+width:260px;
+height:100vh;
+background:rgba(2,6,23,0.92);
+backdrop-filter:blur(18px);
+border-right:1px solid rgba(255,255,255,0.08);
+padding:25px;
+z-index:5;
+}
+
+.logo{
+font-size:32px;
+font-weight:800;
+margin-bottom:40px;
+background:linear-gradient(90deg,#00c6ff,#0072ff);
+-webkit-background-clip:text;
+-webkit-text-fill-color:transparent;
+}
+
+.sidebar a{
+display:block;
+padding:14px 16px;
+margin-bottom:12px;
+border-radius:16px;
+text-decoration:none;
+color:#94a3b8;
+transition:.4s;
+font-weight:500;
+}
+
+.sidebar a:hover{
+background:rgba(0,198,255,0.08);
+color:#00c6ff;
+transform:translateX(6px);
+}
+
+.active-link{
+background:rgba(0,198,255,0.08);
+color:#00c6ff !important;
+}
+
+/* MAIN */
+
+.main{
+margin-left:280px;
+padding:40px;
+position:relative;
+z-index:2;
+}
+
+.topbar{
+display:flex;
+justify-content:space-between;
+align-items:center;
+margin-bottom:35px;
+flex-wrap:wrap;
+gap:20px;
+}
+
+.topbar h1{
+font-size:42px;
+font-weight:800;
+}
+
+.topbar span{
+background:linear-gradient(90deg,#00c6ff,#0072ff);
+-webkit-background-clip:text;
+-webkit-text-fill-color:transparent;
+}
+
+/* HERO */
+
+.hero-card{
+background:rgba(255,255,255,0.04);
+border:1px solid rgba(255,255,255,0.08);
+border-radius:32px;
+padding:45px;
+position:relative;
+overflow:hidden;
+backdrop-filter:blur(18px);
+margin-bottom:35px;
+box-shadow:0 10px 40px rgba(0,198,255,0.12);
+}
+
+.hero-card::before{
+content:'';
+position:absolute;
+inset:-1px;
+padding:1px;
+border-radius:inherit;
+background:linear-gradient(130deg,
+transparent,
+rgba(0,198,255,0.4),
+transparent,
+rgba(0,114,255,0.35),
+transparent);
+
+background-size:300% 300%;
+animation:borderMove 6s linear infinite;
+
+-webkit-mask:
+linear-gradient(#fff 0 0) content-box,
+linear-gradient(#fff 0 0);
+
+-webkit-mask-composite:xor;
+mask-composite:exclude;
+}
+
+@keyframes borderMove{
+0%{
+background-position:0% 50%;
+}
+100%{
+background-position:300% 50%;
+}
+}
+
+.hero-title{
+font-size:54px;
+font-weight:800;
+line-height:1.2;
+margin-bottom:20px;
+max-width:800px;
+}
+
+.hero-title span{
+background:linear-gradient(90deg,#00c6ff,#0072ff);
+-webkit-background-clip:text;
+-webkit-text-fill-color:transparent;
+}
+
+.hero-subtitle{
+font-size:18px;
+color:#cbd5e1;
+line-height:1.8;
+max-width:850px;
+}
+
+/* PLAN GRID */
+
+.plan-grid{
+display:grid;
+grid-template-columns:repeat(auto-fit,minmax(300px,1fr));
+gap:28px;
+}
+
+.plan-card{
+background:rgba(255,255,255,0.04);
+border:1px solid rgba(255,255,255,0.08);
+border-radius:30px;
+padding:35px;
+position:relative;
+overflow:hidden;
+transition:.45s;
+backdrop-filter:blur(16px);
+}
+
+.plan-card:hover{
+transform:translateY(-10px) scale(1.02);
+border-color:rgba(0,198,255,0.4);
+box-shadow:0 15px 40px rgba(0,198,255,0.18);
+}
+
+.plan-card::after{
+content:'';
+position:absolute;
+top:0;
+left:-120%;
+width:60%;
+height:100%;
+background:linear-gradient(
+90deg,
+transparent,
+rgba(255,255,255,0.12),
+transparent
+);
+transform:skewX(-20deg);
+animation:shine 6s infinite;
+}
+
+@keyframes shine{
+0%{
+left:-120%;
+}
+100%{
+left:160%;
+}
+}
+
+.plan-badge{
+display:inline-block;
+padding:10px 18px;
+border-radius:30px;
+font-size:13px;
+font-weight:700;
+letter-spacing:.5px;
+margin-bottom:20px;
+}
+
+.free-badge{
+background:rgba(255,255,255,0.08);
+}
+
+.pro-badge{
+background:linear-gradient(45deg,#00c6ff,#0072ff);
+box-shadow:0 0 25px rgba(0,198,255,0.3);
+}
+
+.premium-badge{
+background:linear-gradient(45deg,#7c3aed,#2563eb);
+box-shadow:0 0 25px rgba(99,102,241,0.3);
+}
+
+.plan-name{
+font-size:36px;
+font-weight:800;
+margin-bottom:10px;
+}
+
+.plan-price{
+font-size:50px;
+font-weight:800;
+margin-bottom:20px;
+}
+
+.plan-price span{
+font-size:16px;
+color:#94a3b8;
+font-weight:500;
+}
+
+.plan-desc{
+color:#cbd5e1;
+line-height:1.8;
+margin-bottom:30px;
+}
+
+.feature-list{
+list-style:none;
+padding:0;
+margin-bottom:35px;
+}
+
+.feature-list li{
+padding:14px 0;
+border-bottom:1px solid rgba(255,255,255,0.06);
+color:#e2e8f0;
+font-size:15px;
+}
+
+.feature-list li:last-child{
+border-bottom:none;
+}
+
+/* BUTTON */
+
+.plan-btn{
+width:100%;
+padding:16px;
+border:none;
+border-radius:18px;
+font-weight:700;
+font-size:15px;
+text-decoration:none;
+display:flex;
+align-items:center;
+justify-content:center;
+transition:.4s;
+cursor:pointer;
+}
+
+.btn-free{
+background:rgba(255,255,255,0.06);
+color:white;
+border:1px solid rgba(255,255,255,0.08);
+}
+
+.btn-free:hover{
+background:rgba(255,255,255,0.1);
+transform:translateY(-4px);
+}
+
+.btn-pro{
+background:linear-gradient(45deg,#00c6ff,#0072ff);
+color:white;
+}
+
+.btn-pro:hover{
+transform:translateY(-4px);
+box-shadow:0 0 30px rgba(0,198,255,0.35);
+}
+
+.btn-premium{
+background:linear-gradient(45deg,#7c3aed,#2563eb);
+color:white;
+}
+
+.btn-premium:hover{
+transform:translateY(-4px);
+box-shadow:0 0 30px rgba(99,102,241,0.35);
+}
+
+.current-plan{
+position:absolute;
+top:18px;
+right:18px;
+padding:8px 14px;
+background:#22c55e;
+border-radius:30px;
+font-size:12px;
+font-weight:700;
+box-shadow:0 0 15px rgba(34,197,94,0.35);
+}
+
+/* RESPONSIVE */
+
+@media(max-width:992px){
+
+.sidebar{
+width:100%;
+height:auto;
+position:relative;
+display:flex;
+justify-content:center;
+gap:12px;
+flex-wrap:wrap;
+}
+
+.logo{
+display:none;
+}
+
+.main{
+margin-left:0;
+padding:20px;
+}
+
+.hero-title{
+font-size:40px;
+}
+
+}
+
+@media(max-width:768px){
+
+.hero-card{
+padding:28px;
+}
+
+.hero-title{
+font-size:34px;
+}
+
+.topbar h1{
+font-size:32px;
+}
+
+.plan-price{
+font-size:42px;
+}
+
+}
+
+</style>
+</head>
+
+<body>
+    {% include 'navbar.html' %}
+
+<!-- SIDEBAR -->
+
+<div class="sidebar">
+
+<div class="logo">
+WhisperData
+</div>
+
+<a href="{% url 'dashboard' %}">
+Dashboard
+</a>
+
+<a href="{% url 'datasets' %}">
+Datasets
+</a>
+
+<a href="{% url 'ai_insights' %}">
+Insights HUB
+</a>
+
+<a href="{% url 'profile' %}">
+Profile
+</a>
+
+<a href="{% url 'upgrade_plan' %}" class="active-link">
+Upgrade Plan
+</a>
+
+</div>
+
+<!-- MAIN -->
+
+<div class="main">
+
+<div class="topbar">
+<h1>Upgrade <span>Plans</span></h1>
+</div>
+
+<!-- HERO -->
+
+<div class="hero-card">
+
+<div class="hero-title">
+Scale Your <span>AI Analytics</span> Experience
+</div>
+
+<div class="hero-subtitle">
+Unlock premium AI dashboards, advanced analytics, unlimited datasets, smart exports, faster AI insights, and enterprise-level visualization tools inside WhisperData.
+</div>
+
+</div>
+
+<!-- PLAN GRID -->
+
+<div class="plan-grid">
+
+<!-- FREE -->
+
+<div class="plan-card">
+
+{% if profile.premium_plan == 'FREE' %}
+<div class="current-plan">
+CURRENT PLAN
+</div>
+{% endif %}
+
+<div class="plan-badge free-badge">
+STARTER
+</div>
+
+<div class="plan-name">
+FREE
+</div>
+
+<div class="plan-price">
+₹0 <span>/month</span>
+</div>
+
+<div class="plan-desc">
+Perfect for students and beginners starting with AI-powered analytics.
+</div>
+
+<ul class="feature-list">
+<li>100 AI Credits</li>
+<li>5 Dataset Uploads</li>
+<li>Basic Dashboards</li>
+<li>Limited AI Insights</li>
+<li>Community Support</li>
+</ul>
+
+<a href="#" class="plan-btn btn-free">
+Current Free Plan
+</a>
+
+</div>
+
+<!-- PRO -->
+
+<div class="plan-card">
+
+{% if profile.premium_plan == 'PRO' %}
+<div class="current-plan">
+CURRENT PLAN
+</div>
+{% endif %}
+
+<div class="plan-badge pro-badge">
+MOST POPULAR
+</div>
+
+<div class="plan-name">
+PRO
+</div>
+
+<div class="plan-price">
+₹499 <span>/month</span>
+</div>
+
+<div class="plan-desc">
+For creators and analysts who need advanced AI-powered data visualization.
+</div>
+
+<ul class="feature-list">
+<li>1,000 AI Credits</li>
+<li>Unlimited Datasets</li>
+<li>Advanced Dashboards</li>
+<li>AI Predictions</li>
+<li>Priority Support</li>
+</ul>
+
+<a href="{% url 'checkout_pro' %}" class="plan-btn btn-pro">
+Upgrade to PRO
+</a>
+
+</div>
+
+<!-- PREMIUM -->
+
+<div class="plan-card">
+
+{% if profile.premium_plan == 'PREMIUM' %}
+<div class="current-plan">
+CURRENT PLAN
+</div>
+{% endif %}
+
+<div class="plan-badge premium-badge">
+ENTERPRISE AI
+</div>
+
+<div class="plan-name">
+PREMIUM
+</div>
+
+<div class="plan-price">
+₹999 <span>/month</span>
+</div>
+
+<div class="plan-desc">
+Enterprise-grade AI analytics with premium visual intelligence and automation.
+</div>
+
+<ul class="feature-list">
+<li>Unlimited AI Credits</li>
+<li>Unlimited AI Dashboards</li>
+<li>Advanced Team Analytics</li>
+<li>AI Automation Engine</li>
+<li>Realtime Insight Monitoring</li>
+</ul>
+
+<a href="{% url 'pro' %}" class="plan-btn btn-premium">
+Go PREMIUM
+</a>
+
+</div>
+
+</div>
+
+</div>
+
+</body>
+
+<!-- =========================================
+   PREMIUM FOOTER
+========================================= -->
+
+<footer class="footer">
+
+<div class="brand">
+DataWhisper
+</div>
+
+<div class="live-stats">
+
+<div class="stat-box">
+<small>Users</small>
+<span id="footerUsers">0</span>
+</div>
+
+<div class="stat-box">
+<small>Datasets</small>
+<span id="footerDatasets">0</span>
+</div>
+
+<div class="stat-box">
+<small>Insights</small>
+<span id="footerInsights">0</span>
+</div>
+
+</div>
+
+<div class="footer-links">
+
+<a href="#">Privacy</a>
+
+<a href="#">Terms</a>
+
+<a href="#">Support</a>
+
+</div>
+
+</footer>
+
+<style>
+
+/* =========================================
+   FOOTER
+========================================= */
+
+.footer{
+
+margin-top:40px;
+
+width:100%;
+
+padding:18px 28px;
+
+display:flex;
+
+justify-content:space-between;
+
+align-items:center;
+
+background:
+rgba(15,23,42,0.72);
+
+backdrop-filter:blur(20px);
+
+border:
+1px solid rgba(255,255,255,0.08);
+
+border-radius:20px;
+
+font-size:13px;
+
+color:#cbd5e1;
+
+position:relative;
+
+overflow:hidden;
+
+}
+
+/* glow */
+
+.footer::before{
+
+content:'';
+
+position:absolute;
+
+width:280px;
+height:280px;
+
+background:
+radial-gradient(circle,
+rgba(0,198,255,0.12),
+transparent 70%);
+
+top:-120px;
+right:-120px;
+
+pointer-events:none;
+
+animation:footerGlow 8s ease-in-out infinite;
+
+}
+
+@keyframes footerGlow{
+
+0%,100%{
+transform:translateY(0px);
+}
+
+50%{
+transform:translateY(20px);
+}
+
+}
+
+/* =========================================
+   BRAND
+========================================= */
+
+.footer .brand{
+
+font-weight:700;
+
+font-size:16px;
+
+background:
+linear-gradient(
+90deg,
+#00c6ff,
+#0072ff
+);
+
+-webkit-background-clip:text;
+-webkit-text-fill-color:transparent;
+
+z-index:2;
+
+}
+
+/* =========================================
+   LIVE STATS
+========================================= */
+
+.live-stats{
+
+display:flex;
+
+gap:24px;
+
+align-items:center;
+
+z-index:2;
+
+}
+
+.stat-box{
+
+text-align:center;
+
+padding:10px 16px;
+
+border-radius:16px;
+
+background:
+rgba(255,255,255,0.04);
+
+border:
+1px solid rgba(255,255,255,0.06);
+
+transition:0.35s;
+
+min-width:95px;
+
+}
+
+.stat-box:hover{
+
+transform:translateY(-4px);
+
+background:
+rgba(0,198,255,0.08);
+
+box-shadow:
+0 0 18px rgba(0,198,255,0.18);
+
+}
+
+.stat-box small{
+
+display:block;
+
+font-size:11px;
+
+color:#94a3b8;
+
+margin-bottom:4px;
+
+}
+
+.stat-box span{
+
+font-size:15px;
+
+font-weight:700;
+
+color:#00c6ff;
+
+}
+
+/* =========================================
+   FOOTER LINKS
+========================================= */
+
+.footer-links{
+
+z-index:2;
+
+}
+
+.footer-links a{
+
+color:#94a3b8;
+
+text-decoration:none;
+
+margin-left:14px;
+
+transition:0.3s;
+
+font-weight:500;
+
+}
+
+.footer-links a:hover{
+
+color:#00c6ff;
+
+}
+
+/* =========================================
+   MOBILE
+========================================= */
+
+@media(max-width:768px){
+
+.footer{
+
+flex-direction:column;
+
+gap:18px;
+
+text-align:center;
+
+padding:20px;
+
+}
+
+.live-stats{
+
+flex-wrap:wrap;
+
+justify-content:center;
+
+}
+
+.footer-links a{
+
+margin:0 8px;
+
+}
+
+}
+
+</style>
+
+<script>
+
+/* =========================================
+   FOOTER STATS ANIMATION
+========================================= */
+
+function animateFooter(id,target){
+
+let el = document.getElementById(id);
+
+let count = 0;
+
+let step = Math.ceil(target / 60);
+
+let interval = setInterval(()=>{
+
+count += step;
+
+if(count >= target){
+
+count = target;
+
+clearInterval(interval);
+
+}
+
+el.innerText =
+count.toLocaleString() + "+";
+
+},20);
+
+}
+
+animateFooter("footerUsers",12450);
+animateFooter("footerDatasets",3890);
+animateFooter("footerInsights",9820);
+
+</script>
+</html>
+
+

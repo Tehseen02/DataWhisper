@@ -1,0 +1,1763 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>WhisperData PRO X</title>
+
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/papaparse@5.4.1/papaparse.min.js"></script>
+<!-- Live Chat -->
+<style>
+
+    /* KPI titles (Rows, Columns, Max, Avg) */
+.card div:first-child{
+    color:#cbd5f5;   /* brighter */
+    font-weight:500;
+}
+
+/* KPI values (51290, 21, etc) */
+.kpi{
+    color:#ffffff;   /* pure white for visibility */
+}
+
+/* KPI change text */
+.kpi-change{
+    color:#e2e8f0;
+    font-weight:500;
+}
+
+/* Insight text */
+#insight{
+    color:#e2e8f0;   /* was too dull before */
+    font-size:15px;
+}
+
+/* Section titles */
+h3, h5, h6{
+    color:#ffffff;
+}
+
+/* Improve table visibility */
+table{
+    color:#e2e8f0;
+}
+
+/* Improve dropdown + inputs */
+select, input{
+    background:#020617 !important;
+    color:#ffffff !important;
+    border:1px solid rgba(0,198,255,0.3) !important;
+}
+
+/* Placeholder text */
+input::placeholder{
+    color:#94a3b8;
+}
+body{
+background:#0b0f19;
+color:#e2e8f0;
+font-family:Inter;
+}
+
+/* Sidebar */
+.sidebar{
+width:260px;
+height:100vh;
+position:fixed;
+background:#020617;
+padding:20px;
+border-right:1px solid rgba(0,198,255,0.2);
+box-shadow:0 0 25px rgba(0,198,255,0.15);
+}
+.sidebar h2{
+background:linear-gradient(90deg,#00c6ff,#0072ff);
+-webkit-background-clip:text;
+-webkit-text-fill-color:transparent;
+}
+.sidebar a{
+display:block;
+color:#94a3b8;
+margin:12px 0;
+text-decoration:none;
+transition:0.3s;
+}
+.sidebar a:hover{
+color:#00c6ff;
+}
+
+/* Main */
+.main{
+margin-left:270px;
+padding:20px;
+}
+
+/* Cards */
+.card{
+background:rgba(255,255,255,0.03);
+border-radius:16px;
+border:1px solid rgba(0,198,255,0.15);
+backdrop-filter:blur(10px);
+transition:0.3s;
+}
+
+.card:hover{
+box-shadow:0 0 20px rgba(0,198,255,0.15);
+}
+
+/* Highlight KPI */
+.card.highlight{
+border:1px solid #00c6ff;
+box-shadow:0 0 20px rgba(0,198,255,0.4);
+}
+
+/* KPI */
+.kpi{
+font-size:26px;
+font-weight:bold;
+}
+
+.kpi-change{
+font-size:14px;
+}
+
+.up{color:#00c6ff;}
+.down{color:#ff4d6d;}
+
+/* Charts */
+canvas{
+background:#020617;
+border-radius:12px;
+padding:10px;
+}
+
+/* Filter box */
+.filter-box{
+background:rgba(255,255,255,0.03);
+padding:15px;
+border-radius:16px;
+border:1px solid rgba(0,198,255,0.15);
+}
+
+/* Buttons */
+.btn-success{
+background:linear-gradient(45deg,#00c6ff,#0072ff);
+border:none;
+}
+
+.btn-success:hover{
+box-shadow:0 0 15px #00c6ff;
+}
+
+.btn-outline-success{
+border-color:#00c6ff;
+color:#00c6ff;
+}
+
+.btn-outline-success:hover{
+background:#00c6ff;
+color:black;
+}
+
+/* Filter badge */
+.badge-filter{
+background:#00c6ff;
+color:black;
+padding:5px 10px;
+border-radius:10px;
+font-size:12px;
+margin-right:5px;
+}
+
+/* Loader */
+.loader{
+display:none;
+text-align:center;
+padding:10px;
+color:#00c6ff;
+}
+
+/* Table */
+table{
+color:#e2e8f0;
+}
+
+/* =========================
+   RESPONSIVE (UNCHANGED)
+========================= */
+
+/* Tablets */
+@media (max-width: 992px){
+
+.sidebar{
+    width:200px;
+}
+
+.main{
+    margin-left:210px;
+}
+
+.primary-chart{
+    height:300px;
+}
+
+.chart-box{
+    height:220px;
+}
+
+}
+
+/* Mobile */
+@media (max-width: 768px){
+
+.sidebar{
+    position:relative;
+    width:100%;
+    height:auto;
+    display:flex;
+    justify-content:space-around;
+    align-items:center;
+    border-right:none;
+    border-bottom:1px solid rgba(0,198,255,0.2);
+}
+
+.sidebar a{
+    margin:0;
+    font-size:14px;
+}
+
+.main{
+    margin-left:0;
+    padding:10px;
+}
+
+.row.g-3 > div{
+    flex: 0 0 100%;
+    max-width:100%;
+}
+
+.filter-box{
+    margin-bottom:15px;
+}
+
+.primary-chart{
+    height:250px;
+}
+
+.chart-box{
+    height:200px;
+}
+
+table{
+    font-size:12px;
+}
+
+}
+
+/* Small phones */
+@media (max-width: 480px){
+
+h3{
+    font-size:18px;
+}
+
+.kpi{
+    font-size:20px;
+}
+
+canvas{
+    padding:5px;
+}
+
+}
+
+
+
+
+/* =========================================
+   WHISPER IQ PREMIUM MOTION LAYER
+   ADD BELOW YOUR CURRENT CSS
+========================================= */
+
+/* ===== GLOBAL SMOOTHNESS ===== */
+*{
+scroll-behavior:smooth;
+}
+
+body{
+background:
+radial-gradient(circle at top left, rgba(0,198,255,0.12), transparent 30%),
+radial-gradient(circle at bottom right, rgba(0,114,255,0.12), transparent 30%),
+#0b0f19;
+background-attachment:fixed;
+overflow-x:hidden;
+}
+
+/* ===== FLOATING BACKGROUND GLOW ===== */
+body::before{
+content:'';
+position:fixed;
+width:500px;
+height:500px;
+background:radial-gradient(circle,#00c6ff22,transparent 70%);
+top:-150px;
+right:-150px;
+animation:floatGlow 8s ease-in-out infinite;
+pointer-events:none;
+z-index:0;
+}
+
+body::after{
+content:'';
+position:fixed;
+width:400px;
+height:400px;
+background:radial-gradient(circle,#0072ff22,transparent 70%);
+bottom:-120px;
+left:-120px;
+animation:floatGlow2 10s ease-in-out infinite;
+pointer-events:none;
+z-index:0;
+}
+
+@keyframes floatGlow{
+0%,100%{
+transform:translateY(0px) translateX(0px);
+}
+50%{
+transform:translateY(30px) translateX(-20px);
+}
+}
+
+@keyframes floatGlow2{
+0%,100%{
+transform:translateY(0px) translateX(0px);
+}
+50%{
+transform:translateY(-25px) translateX(20px);
+}
+}
+
+/* ===== MAIN AREA ===== */
+.main{
+position:relative;
+z-index:2;
+}
+
+/* ===== SIDEBAR PREMIUM ===== */
+.sidebar{
+backdrop-filter:blur(18px);
+background:rgba(2,6,23,0.92);
+border-right:1px solid rgba(0,198,255,0.15);
+box-shadow:
+0 0 30px rgba(0,198,255,0.08),
+inset 0 0 20px rgba(255,255,255,0.02);
+}
+
+.sidebar a{
+position:relative;
+padding:12px 14px;
+border-radius:12px;
+transition:all .4s ease;
+overflow:hidden;
+}
+
+.sidebar a::before{
+content:'';
+position:absolute;
+left:-100%;
+top:0;
+width:100%;
+height:100%;
+background:linear-gradient(
+90deg,
+transparent,
+rgba(255,255,255,0.08),
+transparent
+);
+transition:.6s;
+}
+
+.sidebar a:hover::before{
+left:100%;
+}
+
+.sidebar a:hover{
+transform:translateX(6px);
+background:rgba(0,198,255,0.08);
+box-shadow:0 0 18px rgba(0,198,255,0.2);
+color:#00c6ff !important;
+}
+
+/* ===== PREMIUM CARDS ===== */
+.card,
+.filter-box{
+position:relative;
+overflow:hidden;
+background:rgba(255,255,255,0.04);
+backdrop-filter:blur(14px);
+border:1px solid rgba(255,255,255,0.06);
+transition:
+transform .45s ease,
+box-shadow .45s ease,
+border .45s ease;
+animation:floatCard 5s ease-in-out infinite;
+}
+
+/* Different float timings */
+.card:nth-child(2){
+animation-duration:6s;
+}
+
+.card:nth-child(3){
+animation-duration:7s;
+}
+
+.card:hover,
+.filter-box:hover{
+transform:
+translateY(-8px)
+scale(1.02);
+border:1px solid rgba(0,198,255,0.35);
+box-shadow:
+0 10px 35px rgba(0,198,255,0.18),
+0 0 20px rgba(0,198,255,0.12);
+}
+
+/* Animated gradient border */
+.card::before,
+.filter-box::before{
+content:'';
+position:absolute;
+inset:-1px;
+border-radius:inherit;
+padding:1px;
+background:linear-gradient(
+130deg,
+transparent,
+rgba(0,198,255,0.4),
+transparent,
+rgba(0,114,255,0.35),
+transparent
+);
+background-size:300% 300%;
+animation:borderFlow 6s linear infinite;
+
+-webkit-mask:
+linear-gradient(#fff 0 0) content-box,
+linear-gradient(#fff 0 0);
+
+-webkit-mask-composite:xor;
+mask-composite:exclude;
+pointer-events:none;
+}
+
+/* ===== FLOATING EFFECT ===== */
+@keyframes floatCard{
+0%,100%{
+transform:translateY(0px);
+}
+50%{
+transform:translateY(-6px);
+}
+}
+
+/* ===== BORDER FLOW ===== */
+@keyframes borderFlow{
+0%{
+background-position:0% 50%;
+}
+100%{
+background-position:300% 50%;
+}
+}
+
+/* ===== KPI GLOW ===== */
+.kpi{
+position:relative;
+font-size:30px;
+font-weight:700;
+color:#fff;
+text-shadow:
+0 0 8px rgba(0,198,255,0.4),
+0 0 18px rgba(0,198,255,0.2);
+animation:kpiPulse 2.5s ease-in-out infinite;
+}
+
+/* KPI pulse */
+@keyframes kpiPulse{
+0%,100%{
+transform:scale(1);
+opacity:1;
+}
+50%{
+transform:scale(1.04);
+opacity:.92;
+}
+}
+
+/* ===== KPI SHINE SWEEP ===== */
+.card::after{
+content:'';
+position:absolute;
+top:0;
+left:-120%;
+width:60%;
+height:100%;
+background:linear-gradient(
+90deg,
+transparent,
+rgba(255,255,255,0.12),
+transparent
+);
+transform:skewX(-20deg);
+animation:shine 5s infinite;
+}
+
+@keyframes shine{
+0%{
+left:-120%;
+}
+100%{
+left:160%;
+}
+}
+
+/* ===== CHART BREATHING ===== */
+canvas{
+transition:all .4s ease;
+animation:chartBreath 4s ease-in-out infinite;
+}
+
+canvas:hover{
+transform:scale(1.015);
+filter:brightness(1.08);
+}
+
+@keyframes chartBreath{
+0%,100%{
+transform:scale(1);
+}
+50%{
+transform:scale(1.01);
+}
+}
+
+/* ===== GLOWING TITLES ===== */
+h3,h5,h6{
+position:relative;
+display:inline-block;
+}
+
+h3::after,
+h5::after{
+content:'';
+position:absolute;
+left:0;
+bottom:-5px;
+width:100%;
+height:2px;
+background:linear-gradient(
+90deg,
+transparent,
+#00c6ff,
+transparent
+);
+animation:titleGlow 3s linear infinite;
+}
+
+@keyframes titleGlow{
+0%{
+opacity:.3;
+transform:scaleX(.6);
+}
+50%{
+opacity:1;
+transform:scaleX(1);
+}
+100%{
+opacity:.3;
+transform:scaleX(.6);
+}
+}
+
+/* ===== BUTTON EFFECTS ===== */
+button,
+.btn{
+transition:all .35s ease !important;
+position:relative;
+overflow:hidden;
+}
+
+button:hover,
+.btn:hover{
+transform:translateY(-3px) scale(1.02);
+box-shadow:
+0 0 18px rgba(0,198,255,0.25),
+0 0 30px rgba(0,198,255,0.12);
+}
+
+/* ===== FILTER BADGES ===== */
+.badge-filter{
+animation:badgePulse 3s infinite;
+box-shadow:0 0 15px rgba(0,198,255,0.2);
+}
+
+@keyframes badgePulse{
+0%,100%{
+transform:scale(1);
+}
+50%{
+transform:scale(1.08);
+}
+}
+
+/* ===== TABLE GLASS ===== */
+table{
+overflow:hidden;
+border-radius:14px;
+backdrop-filter:blur(8px);
+}
+
+table tr{
+transition:.3s;
+}
+
+table tr:hover{
+background:rgba(0,198,255,0.08);
+transform:scale(1.01);
+}
+
+/* ===== INSIGHT PANEL ===== */
+#insight{
+line-height:1.8;
+animation:textFade 2s ease;
+position:relative;
+}
+
+#insight::before{
+content:'AI';
+position:absolute;
+top:-12px;
+right:0;
+font-size:12px;
+padding:4px 10px;
+border-radius:30px;
+background:#00c6ff;
+color:#000;
+font-weight:bold;
+box-shadow:0 0 15px rgba(0,198,255,0.5);
+animation:aiPulse 2s infinite;
+}
+
+@keyframes aiPulse{
+0%,100%{
+transform:scale(1);
+}
+50%{
+transform:scale(1.1);
+}
+}
+
+@keyframes textFade{
+from{
+opacity:0;
+transform:translateY(10px);
+}
+to{
+opacity:1;
+transform:translateY(0px);
+}
+}
+
+/* ===== SCROLLBAR ===== */
+::-webkit-scrollbar{
+width:10px;
+}
+
+::-webkit-scrollbar-track{
+background:#020617;
+}
+
+::-webkit-scrollbar-thumb{
+background:linear-gradient(#00c6ff,#0072ff);
+border-radius:20px;
+}
+
+/* ===== MOBILE SAFE ===== */
+@media(max-width:768px){
+
+.card:hover,
+.filter-box:hover{
+transform:none;
+}
+
+canvas{
+animation:none;
+}
+
+}
+
+</style>
+</head>
+
+<body>
+    {% include 'navbar.html' %}
+
+<div class="sidebar">
+<h2>WhisperData</h2>
+
+<a href="{% url 'dashboard' %}">Dashboard</a>
+<a href="{% url 'datasets' %}">Datasets</a>
+<a href="{% url 'ai_insights' %}">Insights HUB</a>
+
+
+
+</div>
+
+
+<div class="main">
+<h3 class="mb-3">Analytics Dashboard <span id="filterTag"></span></h3>
+
+<!-- ERROR BOX -->
+<div id="errorBox" class="alert alert-danger d-none"></div>
+
+<div class="row g-3">
+<div class="col-md-3"><div class="card p-3"><div>Rows</div><div id="rows" class="kpi">0</div></div></div>
+<div class="col-md-3"><div class="card p-3"><div>Columns</div><div id="cols" class="kpi">0</div></div></div>
+<div class="col-md-3"><div class="card p-3"><div>Max</div><div id="max" class="kpi">0</div><div id="maxChange" class="kpi-change"></div></div></div>
+<div class="col-md-3"><div class="card p-3"><div>Avg</div><div id="avg" class="kpi">0</div><div id="avgChange" class="kpi-change"></div></div></div>
+</div>
+
+<div class="mt-4">
+<input type="file" id="file" class="form-control">
+</div>
+
+<!-- DATA PREVIEW -->
+<div class="mt-3 card p-3">
+<h6>Data Preview</h6>
+<div style="max-height:200px;overflow:auto">
+<table class="table table-dark table-sm" id="preview"></table>
+</div>
+</div>
+
+<div class="row mt-4">
+<div class="col-md-3 filter-box">
+
+<label>X Axis</label>
+<select id="xaxis" class="form-select mb-2"></select>
+
+<label>Y Axis</label>
+<select id="yaxis" class="form-select mb-2"></select>
+
+<button class="btn btn-success w-100 mb-2" onclick="updateAllCharts()">Apply</button>
+<button class="btn btn-outline-light w-100 mb-2" onclick="resetFilter()">Reset</button>
+
+<button class="btn btn-outline-success w-100" onclick="downloadChart()">Download Chart</button>
+
+</div>
+
+<div class="col-md-9">
+<div class="loader" id="loader">Processing...</div>
+
+<div class="card p-2 mb-3">
+<canvas id="barChart" class="primary-chart"></canvas>
+</div>
+
+<div class="row g-3">
+<div class="col-md-4"><div class="card p-2"><canvas id="lineChart" class="chart-box"></canvas></div></div>
+<div class="col-md-4"><div class="card p-2"><canvas id="pieChart" class="chart-box"></canvas></div></div>
+<div class="col-md-4"><div class="card p-2"><canvas id="doughnutChart" class="chart-box"></canvas></div></div>
+</div>
+</div>
+</div>
+
+<div class="mt-4 card p-4">
+<h5 style="color:#22c55e">whisperIQ </h5>
+<p id="insight">No data yet</p>
+</div>
+
+</div>
+
+<script>
+let rawData=[], headers=[];
+let charts={};
+let filteredData=[];
+let prevStats=null;
+let activeFilters=[];
+
+// ERROR UI
+function showError(msg){
+let box = document.getElementById('errorBox');
+box.innerText = msg;
+box.classList.remove('d-none');
+}
+
+// FILE LOAD
+document.getElementById('file').addEventListener('change', function(e){
+Papa.parse(e.target.files[0], {
+header:true,
+skipEmptyLines:true,
+complete:function(results){
+
+if(!results.data.length){
+showError("Invalid CSV file");
+return;
+}
+
+rawData = results.data;
+filteredData = rawData;
+headers = Object.keys(rawData[0]);
+
+let x = document.getElementById('xaxis');
+let y = document.getElementById('yaxis');
+x.innerHTML=y.innerHTML="";
+
+headers.forEach(h=>{
+x.innerHTML += `<option>${h}</option>`;
+y.innerHTML += `<option>${h}</option>`;
+});
+
+// AUTO SELECT
+autoSelect();
+
+// PREVIEW
+showPreview();
+
+// LOAD SAVED
+loadState();
+
+updateAllCharts();
+}
+});
+});
+
+// PREVIEW TABLE
+function showPreview(){
+let table = document.getElementById('preview');
+let rows = rawData.slice(0,5);
+
+let html="<tr>";
+headers.forEach(h=> html+=`<th>${h}</th>`);
+html+="</tr>";
+
+rows.forEach(r=>{
+html+="<tr>";
+headers.forEach(h=> html+=`<td>${r[h]}</td>`);
+html+="</tr>";
+});
+
+table.innerHTML=html;
+}
+
+// AUTO AXIS
+function autoSelect(){
+let numeric = headers.filter(h => !isNaN(parseFloat(rawData[0][h])));
+let text = headers.filter(h => isNaN(parseFloat(rawData[0][h])));
+
+if(text.length) document.getElementById('xaxis').value = text[0];
+if(numeric.length) document.getElementById('yaxis').value = numeric[0];
+}
+
+// SAVE STATE
+function saveState(x,y){
+localStorage.setItem('xaxis',x);
+localStorage.setItem('yaxis',y);
+}
+
+// LOAD STATE
+function loadState(){
+let x = localStorage.getItem('xaxis');
+let y = localStorage.getItem('yaxis');
+if(x) document.getElementById('xaxis').value = x;
+if(y) document.getElementById('yaxis').value = y;
+}
+
+// PROCESS DATA
+function processData(data,xKey,yKey,limit=null){
+let grouped={};
+data.forEach(r=>{
+let key=r[xKey];
+let val=parseFloat(r[yKey])||0;
+if(!grouped[key]) grouped[key]=0;
+grouped[key]+=val;
+});
+let sorted=Object.entries(grouped).sort((a,b)=>b[1]-a[1]);
+if(limit) sorted=sorted.slice(0,limit);
+return {
+labels:sorted.map(i=>i[0]),
+values:sorted.map(i=>i[1])
+};
+}
+
+// CREATE CHART
+function createChart(id,type,labels,values,xKey,yKey){
+
+if(charts[id]) charts[id].destroy();
+
+charts[id]=new Chart(document.getElementById(id),{
+type:type,
+data:{
+labels:labels,
+datasets:[{
+data:values,
+backgroundColor: labels.map((_,i)=>`hsl(${i*50},70%,60%)`),
+borderColor:'#22c55e'
+}]
+},
+options:{
+animation:{duration:800,easing:'easeInOutQuart'},
+onClick:(e,el)=>handleClick(el,labels),
+plugins:{
+legend:{position:'bottom',labels:{color:'#e2e8f0'}},
+title:{
+display:true,
+text:`${yKey} by ${xKey}`,
+color:'#e2e8f0'
+}
+},
+scales:(type==='pie'||type==='doughnut')?{}:{
+x:{ticks:{color:'#94a3b8'}},
+y:{ticks:{color:'#94a3b8'}}
+}
+}
+});
+}
+
+// CLICK FILTER
+function handleClick(el,labels){
+if(!el.length) return;
+
+let selected = labels[el[0].index];
+let key = document.getElementById('xaxis').value;
+
+if(!activeFilters.some(f=>f.key===key && f.value===selected)){
+activeFilters.push({key,value:selected});
+}
+
+filteredData = rawData.filter(row=>{
+return activeFilters.every(f=>row[f.key] === f.value);
+});
+
+updateAllCharts();
+}
+
+// RESET
+function resetFilter(){
+filteredData=rawData;
+activeFilters=[];
+updateAllCharts();
+}
+
+// DOWNLOAD
+function downloadChart(){
+let url = charts['barChart'].toBase64Image();
+let a=document.createElement('a');
+a.href=url;
+a.download="chart.png";
+a.click();
+}
+
+// MAIN UPDATE
+function updateAllCharts(){
+
+let xKey=document.getElementById('xaxis').value;
+let yKey=document.getElementById('yaxis').value;
+
+saveState(xKey,yKey);
+
+let main=processData(filteredData,xKey,yKey);
+let pie=processData(filteredData,xKey,yKey,6);
+
+if(main.values.length===0){
+document.getElementById('insight').innerText="No data available";
+return;
+}
+
+// CHARTS
+createChart('barChart','bar',main.labels,main.values,xKey,yKey);
+createChart('lineChart','line',main.labels,main.values,xKey,yKey);
+createChart('pieChart','pie',pie.labels,pie.values,xKey,yKey);
+createChart('doughnutChart','doughnut',pie.labels,pie.values,xKey,yKey);
+
+// KPI
+let max=Math.max(...main.values);
+let avg=main.values.reduce((a,b)=>a+b,0)/main.values.length;
+
+let maxDiff=null, avgDiff=null;
+
+if(prevStats){
+maxDiff = prevStats.max===0 ? null : ((max-prevStats.max)/prevStats.max*100).toFixed(1);
+avgDiff = prevStats.avg===0 ? null : ((avg-prevStats.avg)/prevStats.avg*100).toFixed(1);
+}
+
+document.getElementById('maxChange').innerHTML =
+maxDiff===null ? '—' : `${maxDiff}% ${maxDiff>=0?'↑':'↓'}`;
+
+document.getElementById('avgChange').innerHTML =
+avgDiff===null ? '—' : `${avgDiff}% ${avgDiff>=0?'↑':'↓'}`;
+
+prevStats={max,avg};
+
+// KPI highlight
+document.querySelectorAll('.card').forEach(c=>c.classList.remove('highlight'));
+document.getElementById('max').parentElement.classList.add('highlight');
+
+// DISPLAY
+document.getElementById('max').innerText=max;
+document.getElementById('avg').innerText=avg.toFixed(2);
+document.getElementById('rows').innerText=filteredData.length;
+document.getElementById('cols').innerText=headers.length;
+
+// FILTER TAG
+document.getElementById('filterTag').innerHTML =
+activeFilters.map(f=>`<span class='badge-filter'>${f.key}: ${f.value}</span>`).join(' ');
+
+// INSIGHT
+let total=main.values.reduce((a,b)=>a+b,0);
+let top1=main.labels[0], val1=main.values[0];
+let top2=main.labels[1], val2=main.values[1]||0;
+
+let diff = val2===0 ? 100 : ((val1-val2)/val2*100).toFixed(1);
+
+document.getElementById('insight').innerText =
+`${top1} leads by ${diff}% over ${top2||'others'}. Total share ${(val1/total*100).toFixed(1)}%.`;
+}
+</script>
+<script>
+
+/* =========================
+   FIX 1: ENCODING ISSUE
+========================= */
+document.getElementById('file').addEventListener('change', function(e){
+Papa.parse(e.target.files[0], {
+    header:true,
+    skipEmptyLines:true,
+    encoding:"UTF-8",   // ✅ FIX
+    complete:function(results){
+
+        rawData = results.data.map(row=>{
+            let cleanRow = {};
+            for(let key in row){
+                cleanRow[key] = String(row[key]).replace(/�/g,''); // remove junk chars
+            }
+            return cleanRow;
+        });
+
+        filteredData = rawData;
+        headers = Object.keys(rawData[0]);
+
+        let x = document.getElementById('xaxis');
+        let y = document.getElementById('yaxis');
+        x.innerHTML=y.innerHTML="";
+
+        headers.forEach(h=>{
+            x.innerHTML += `<option>${h}</option>`;
+            y.innerHTML += `<option>${h}</option>`;
+        });
+
+        autoSelect();
+        showPreview();
+        loadState();
+        updateAllCharts();
+    }
+});
+});
+
+
+/* =========================
+   FIX 2: FULL DATA PREVIEW
+========================= */
+
+let previewFull = false;
+
+function showPreview(){
+let table = document.getElementById('preview');
+let rows = previewFull ? rawData : rawData.slice(0,5);
+
+let html="<tr>";
+headers.forEach(h=> html+=`<th>${h}</th>`);
+html+="</tr>";
+
+rows.forEach(r=>{
+html+="<tr>";
+headers.forEach(h=> html+=`<td>${r[h]}</td>`);
+html+="</tr>";
+});
+
+html += `<tr>
+<td colspan="${headers.length}" style="text-align:center;cursor:pointer;color:#22c55e"
+onclick="togglePreview()">
+${previewFull ? 'Show Less' : 'Show Full Data'}
+</td></tr>`;
+
+table.innerHTML=html;
+}
+
+function togglePreview(){
+previewFull = !previewFull;
+showPreview();
+}
+
+
+/* =========================
+   FIX 3: SIDEBAR CLICKABLE
+========================= */
+
+document.querySelectorAll('.sidebar a').forEach(link=>{
+    link.style.cursor = "pointer";
+    link.addEventListener('click', function(){
+        document.querySelectorAll('.sidebar a').forEach(l=>l.style.color="#94a3b8");
+        this.style.color="#22c55e";
+    });
+});
+
+
+/* =========================
+   FIX 4: RESET IMPROVED
+========================= */
+
+function resetFilter(){
+filteredData = rawData;
+activeFilters = [];
+
+localStorage.removeItem('xaxis');
+localStorage.removeItem('yaxis');
+
+autoSelect(); // reset dropdowns
+updateAllCharts();
+}
+
+
+/* =========================
+   FIX 5: DOWNLOAD ANY CHART
+========================= */
+
+// ADD dropdown dynamically
+let downloadUI = `
+<select id="chartTypeSelect" class="form-select mb-2">
+<option value="barChart">Bar Chart</option>
+<option value="lineChart">Line Chart</option>
+<option value="pieChart">Pie Chart</option>
+<option value="doughnutChart">Doughnut Chart</option>
+</select>
+`;
+
+document.querySelector('.filter-box').insertAdjacentHTML('beforeend', downloadUI);
+
+// OVERRIDE DOWNLOAD FUNCTION
+function downloadChart(){
+let type = document.getElementById('chartTypeSelect').value;
+let url = charts[type].toBase64Image();
+
+let a=document.createElement('a');
+a.href=url;
+a.download= type + ".png";
+a.click();
+}
+
+</script>
+
+<script>
+
+/* =========================
+   SAFE ENHANCEMENT LAYER
+   (NO DUPLICATES / NO BREAK)
+========================= */
+
+/* ---------- 1. FIX FILE LOAD (SINGLE CLEAN LISTENER) ---------- */
+(function(){
+
+let fileInput = document.getElementById('file');
+
+fileInput.addEventListener('change', function(e){
+
+    Papa.parse(e.target.files[0], {
+        header:true,
+        skipEmptyLines:true,
+        encoding:"UTF-8",
+
+        complete:function(results){
+
+            if(!results.data.length){
+                showError("Invalid CSV file");
+                return;
+            }
+
+            rawData = results.data.map(row=>{
+                let cleanRow = {};
+                for(let key in row){
+                    cleanRow[key] = String(row[key]).replace(/�/g,'');
+                }
+                return cleanRow;
+            });
+
+            filteredData = rawData;
+            headers = Object.keys(rawData[0]);
+
+            let x = document.getElementById('xaxis');
+            let y = document.getElementById('yaxis');
+            x.innerHTML=y.innerHTML="";
+
+            headers.forEach(h=>{
+                x.innerHTML += `<option>${h}</option>`;
+                y.innerHTML += `<option>${h}</option>`;
+            });
+
+            autoSelect();
+            showPreview();
+            loadState();
+            updateAllCharts();
+        }
+    });
+
+}, { once:true }); // ensures no duplicate binding
+
+})();
+
+
+/* ---------- 2. PREVIEW TOGGLE (SAFE EXTENSION) ---------- */
+
+let previewFull = false;
+
+const originalPreview = showPreview;
+
+showPreview = function(){
+
+    let table = document.getElementById('preview');
+    let rows = previewFull ? rawData : rawData.slice(0,5);
+
+    let html="<tr>";
+    headers.forEach(h=> html+=`<th>${h}</th>`);
+    html+="</tr>";
+
+    rows.forEach(r=>{
+        html+="<tr>";
+        headers.forEach(h=> html+=`<td>${r[h]}</td>`);
+        html+="</tr>";
+    });
+
+    if(headers.length){
+        html += `
+        <tr>
+        <td colspan="${headers.length}" style="text-align:center;cursor:pointer;color:#22c55e"
+        onclick="togglePreview()">
+        ${previewFull ? 'Show Less' : 'Show Full Data'}
+        </td></tr>`;
+    }
+
+    table.innerHTML = html;
+}
+
+function togglePreview(){
+    previewFull = !previewFull;
+    showPreview();
+}
+
+
+/* ---------- 3. SIDEBAR CLICK (UI ONLY, NO BREAK) ---------- */
+
+document.querySelectorAll('.sidebar a').forEach(link=>{
+
+    link.style.cursor = "pointer";
+
+    link.addEventListener('click', function(){
+
+        document.querySelectorAll('.sidebar a')
+        .forEach(l=>l.style.color="#94a3b8");
+
+        this.style.color="#22c55e";
+
+        // Non-intrusive feedback
+        if(this.innerText === "Datasets"){
+            console.log("Datasets clicked");
+        }
+
+        if(this.innerText === "AI Insights"){
+            console.log("AI Insights clicked");
+        }
+
+    });
+
+});
+
+
+/* ---------- 4. RESET ENHANCEMENT (SAFE) ---------- */
+
+const originalReset = resetFilter;
+
+resetFilter = function(){
+
+    filteredData = rawData;
+    activeFilters = [];
+
+    localStorage.removeItem('xaxis');
+    localStorage.removeItem('yaxis');
+
+    autoSelect();
+    updateAllCharts();
+}
+
+
+/* ---------- 5. DOWNLOAD MULTI-CHART (SAFE ADD) ---------- */
+
+(function(){
+
+let box = document.querySelector('.filter-box');
+
+if(!document.getElementById('chartTypeSelect')){
+
+    let dropdown = `
+    <select id="chartTypeSelect" class="form-select mb-2">
+        <option value="barChart">Bar Chart</option>
+        <option value="lineChart">Line Chart</option>
+        <option value="pieChart">Pie Chart</option>
+        <option value="doughnutChart">Doughnut Chart</option>
+    </select>
+    `;
+
+    box.insertAdjacentHTML('beforeend', dropdown);
+}
+
+const originalDownload = downloadChart;
+
+downloadChart = function(){
+
+    let type = document.getElementById('chartTypeSelect').value;
+
+    if(!charts[type]){
+        alert("Chart not ready");
+        return;
+    }
+
+    let url = charts[type].toBase64Image();
+
+    let a = document.createElement('a');
+    a.href = url;
+    a.download = type + ".png";
+    a.click();
+}
+
+})();
+
+</script>
+<script>
+
+/* =========================================
+   DYNAMIC NOTIFICATION SYSTEM
+========================================= */
+
+function addNotification(message, icon="fa-circle-info"){
+
+    const notifyBox = document.getElementById('notifyBox');
+
+    if(!notifyBox) return;
+
+    const item = document.createElement('div');
+
+    item.className = 'wd-notify-item';
+
+    item.innerHTML = `
+        <i class="fa-solid ${icon}"></i>
+        ${message}
+    `;
+
+    notifyBox.appendChild(item);
+
+}
+
+/* =========================================
+   FILE LOAD
+========================================= */
+
+document.getElementById('file').addEventListener('change', function(e){
+
+    Papa.parse(e.target.files[0], {
+
+        header:true,
+        skipEmptyLines:true,
+
+        complete:function(results){
+
+            if(!results.data.length){
+
+                addNotification(
+                    "Invalid dataset upload",
+                    "fa-triangle-exclamation"
+                );
+
+                return;
+            }
+
+            rawData = results.data;
+            filteredData = rawData;
+            headers = Object.keys(rawData[0]);
+
+            let x = document.getElementById('xaxis');
+            let y = document.getElementById('yaxis');
+
+            x.innerHTML = "";
+            y.innerHTML = "";
+
+            headers.forEach(h=>{
+
+                x.innerHTML += `<option>${h}</option>`;
+                y.innerHTML += `<option>${h}</option>`;
+
+            });
+
+            autoSelect();
+            showPreview();
+            loadState();
+            updateAllCharts();
+
+            /* =====================================
+               SUCCESS NOTIFICATION
+            ===================================== */
+
+            addNotification(
+`${e.target.files[0].name} uploaded successfully`,
+"fa-database"
+);
+
+addNotification(
+`${results.data.length} rows analyzed`,
+"fa-chart-column"
+);
+
+addNotification(
+`AI insights generated successfully`,
+"fa-brain"
+);
+
+        }
+
+    });
+
+});
+
+</script>
+
+
+
+</body>
+
+<!-- =========================================
+   PREMIUM FOOTER
+========================================= -->
+
+<footer class="footer">
+
+<div class="brand">
+DataWhisper
+</div>
+
+<div class="live-stats">
+
+<div class="stat-box">
+<small>Users</small>
+<span id="footerUsers">0</span>
+</div>
+
+<div class="stat-box">
+<small>Datasets</small>
+<span id="footerDatasets">0</span>
+</div>
+
+<div class="stat-box">
+<small>Insights</small>
+<span id="footerInsights">0</span>
+</div>
+
+</div>
+
+<div class="footer-links">
+
+<a href="#">Privacy</a>
+
+<a href="#">Terms</a>
+
+<a href="#">Support</a>
+
+</div>
+
+</footer>
+
+<style>
+
+/* =========================================
+   FOOTER
+========================================= */
+
+.footer{
+
+margin-top:40px;
+
+width:100%;
+
+padding:18px 28px;
+
+display:flex;
+
+justify-content:space-between;
+
+align-items:center;
+
+background:
+rgba(15,23,42,0.72);
+
+backdrop-filter:blur(20px);
+
+border:
+1px solid rgba(255,255,255,0.08);
+
+border-radius:20px;
+
+font-size:13px;
+
+color:#cbd5e1;
+
+position:relative;
+
+overflow:hidden;
+
+}
+
+/* glow */
+
+.footer::before{
+
+content:'';
+
+position:absolute;
+
+width:280px;
+height:280px;
+
+background:
+radial-gradient(circle,
+rgba(0,198,255,0.12),
+transparent 70%);
+
+top:-120px;
+right:-120px;
+
+pointer-events:none;
+
+animation:footerGlow 8s ease-in-out infinite;
+
+}
+
+@keyframes footerGlow{
+
+0%,100%{
+transform:translateY(0px);
+}
+
+50%{
+transform:translateY(20px);
+}
+
+}
+
+/* =========================================
+   BRAND
+========================================= */
+
+.footer .brand{
+
+font-weight:700;
+
+font-size:16px;
+
+background:
+linear-gradient(
+90deg,
+#00c6ff,
+#0072ff
+);
+
+-webkit-background-clip:text;
+-webkit-text-fill-color:transparent;
+
+z-index:2;
+
+}
+
+/* =========================================
+   LIVE STATS
+========================================= */
+
+.live-stats{
+
+display:flex;
+
+gap:24px;
+
+align-items:center;
+
+z-index:2;
+
+}
+
+.stat-box{
+
+text-align:center;
+
+padding:10px 16px;
+
+border-radius:16px;
+
+background:
+rgba(255,255,255,0.04);
+
+border:
+1px solid rgba(255,255,255,0.06);
+
+transition:0.35s;
+
+min-width:95px;
+
+}
+
+.stat-box:hover{
+
+transform:translateY(-4px);
+
+background:
+rgba(0,198,255,0.08);
+
+box-shadow:
+0 0 18px rgba(0,198,255,0.18);
+
+}
+
+.stat-box small{
+
+display:block;
+
+font-size:11px;
+
+color:#94a3b8;
+
+margin-bottom:4px;
+
+}
+
+.stat-box span{
+
+font-size:15px;
+
+font-weight:700;
+
+color:#00c6ff;
+
+}
+
+/* =========================================
+   FOOTER LINKS
+========================================= */
+
+.footer-links{
+
+z-index:2;
+
+}
+
+.footer-links a{
+
+color:#94a3b8;
+
+text-decoration:none;
+
+margin-left:14px;
+
+transition:0.3s;
+
+font-weight:500;
+
+}
+
+.footer-links a:hover{
+
+color:#00c6ff;
+
+}
+
+/* =========================================
+   MOBILE
+========================================= */
+
+@media(max-width:768px){
+
+.footer{
+
+flex-direction:column;
+
+gap:18px;
+
+text-align:center;
+
+padding:20px;
+
+}
+
+.live-stats{
+
+flex-wrap:wrap;
+
+justify-content:center;
+
+}
+
+.footer-links a{
+
+margin:0 8px;
+
+}
+
+}
+
+</style>
+
+<script>
+
+/* =========================================
+   FOOTER STATS ANIMATION
+========================================= */
+
+function animateFooter(id,target){
+
+let el = document.getElementById(id);
+
+let count = 0;
+
+let step = Math.ceil(target / 60);
+
+let interval = setInterval(()=>{
+
+count += step;
+
+if(count >= target){
+
+count = target;
+
+clearInterval(interval);
+
+}
+
+el.innerText =
+count.toLocaleString() + "+";
+
+},20);
+
+}
+
+animateFooter("footerUsers",12450);
+animateFooter("footerDatasets",3890);
+animateFooter("footerInsights",9820);
+
+</script>
+
+</html>

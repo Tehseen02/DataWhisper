@@ -1,0 +1,1365 @@
+<link rel="stylesheet"
+href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css"/>
+
+<style>
+
+/* =========================================
+   ROOT COLORS
+========================================= */
+
+:root{
+
+--bg-primary:#020617;
+--bg-secondary:#0f172a;
+
+--card-bg:rgba(255,255,255,0.05);
+
+--border-color:rgba(255,255,255,0.06);
+
+--text-primary:#ffffff;
+--text-secondary:#94a3b8;
+
+--accent:#00c6ff;
+--accent2:#0072ff;
+
+}
+
+/* =========================================
+   PREMIUM NAVBAR
+========================================= */
+
+.wd-top-navbar{
+
+position:fixed;
+
+top:0;
+left:2px;
+right:0;
+
+height:78px;
+
+display:flex;
+align-items:center;
+justify-content:space-between;
+
+padding:0 28px;
+
+background:
+linear-gradient(
+135deg,
+rgba(2,6,23,0.96),
+rgba(15,23,42,0.95)
+);
+
+backdrop-filter:blur(20px);
+
+border-bottom:
+1px solid rgba(0,198,255,0.12);
+
+z-index:999999;
+
+overflow:visible;
+
+box-shadow:
+0 8px 30px rgba(0,0,0,0.35);
+
+transition:.4s;
+
+}
+
+/* LIGHT MODE NAVBAR */
+
+body.light-theme .wd-top-navbar{
+
+background:
+linear-gradient(
+135deg,
+rgba(255,255,255,0.96),
+rgba(241,245,249,0.95)
+);
+
+border-bottom:
+1px solid rgba(0,0,0,0.08);
+
+}
+
+/* animated glow */
+
+.wd-top-navbar::before{
+
+content:'';
+
+position:absolute;
+
+width:420px;
+height:420px;
+
+background:
+radial-gradient(circle,
+rgba(0,198,255,0.15),
+transparent 70%);
+
+top:-220px;
+right:-120px;
+
+animation:wdGlow 8s ease-in-out infinite;
+
+pointer-events:none;
+
+}
+
+@keyframes wdGlow{
+
+0%,100%{
+transform:translateY(0px);
+}
+
+50%{
+transform:translateY(20px);
+}
+
+}
+
+/* =========================================
+   LEFT SIDE
+========================================= */
+
+.wd-navbar-left{
+
+display:flex;
+align-items:center;
+gap:16px;
+
+z-index:2;
+
+}
+
+.wd-logo{
+
+width:52px;
+height:52px;
+
+border-radius:18px;
+
+display:flex;
+align-items:center;
+justify-content:center;
+
+background:
+linear-gradient(
+135deg,
+var(--accent),
+var(--accent2)
+);
+
+color:white;
+
+font-size:22px;
+
+box-shadow:
+0 0 30px rgba(0,198,255,0.35);
+
+animation:floatLogo 4s ease-in-out infinite;
+
+}
+
+@keyframes floatLogo{
+
+0%,100%{
+transform:translateY(0px);
+}
+
+50%{
+transform:translateY(-6px);
+}
+
+}
+
+
+
+.wd-user-email{
+color:var(--text-primary);
+font-size:14px;
+font-weight:500;
+transition:.3s;
+}
+.wd-title{
+
+display:flex;
+flex-direction:column;
+
+}
+
+.wd-title h4{
+
+margin:0;
+
+font-size:22px;
+font-weight:700;
+
+color:var(--text-primary);
+
+transition:.3s;
+
+}
+
+.wd-title span{
+
+font-size:12px;
+
+color:var(--text-secondary);
+
+margin-top:2px;
+
+}
+
+/* =========================================
+   RIGHT SIDE
+========================================= */
+
+.wd-navbar-right{
+
+display:flex;
+align-items:center;
+gap:16px;
+
+z-index:2;
+
+}
+
+/* =========================================
+   SEARCH
+========================================= */
+
+.wd-search{
+
+position:relative;
+
+}
+
+.wd-search input{
+
+width:250px;
+height:48px;
+
+border:none;
+outline:none;
+
+padding:0 18px 0 48px;
+
+border-radius:14px;
+
+background:var(--card-bg);
+
+border:
+1px solid var(--border-color);
+
+color:var(--text-primary);
+
+transition:.35s;
+
+}
+
+.wd-search input:focus{
+
+border-color:var(--accent);
+
+box-shadow:
+0 0 20px rgba(0,198,255,0.18);
+
+}
+
+.wd-search i{
+
+position:absolute;
+
+left:18px;
+top:50%;
+
+transform:translateY(-50%);
+
+color:var(--accent);
+
+}
+
+/* =========================================
+   ICON BUTTONS
+========================================= */
+
+.wd-icon-btn{
+
+width:48px;
+height:48px;
+
+border-radius:14px;
+
+display:flex;
+align-items:center;
+justify-content:center;
+
+background:var(--card-bg);
+
+border:
+1px solid var(--border-color);
+
+color:var(--text-primary);
+
+cursor:pointer;
+
+position:relative;
+
+transition:.35s;
+
+}
+
+.wd-icon-btn:hover{
+
+transform:translateY(-3px);
+
+background:
+rgba(0,198,255,0.12);
+
+color:var(--accent);
+
+box-shadow:
+0 0 20px rgba(0,198,255,0.18);
+
+}
+
+/* =========================================
+   NOTIFICATION DOT
+========================================= */
+
+.wd-dot{
+
+position:absolute;
+
+top:10px;
+right:10px;
+
+width:10px;
+height:10px;
+
+border-radius:50%;
+
+background:#22c55e;
+
+animation:pulseDot 2s infinite;
+
+}
+
+@keyframes pulseDot{
+
+0%{
+box-shadow:0 0 0 0 rgba(34,197,94,0.6);
+}
+
+70%{
+box-shadow:0 0 0 12px rgba(34,197,94,0);
+}
+
+100%{
+box-shadow:0 0 0 0 rgba(34,197,94,0);
+}
+
+}
+
+/* =========================================
+   NOTIFICATION DROPDOWN
+========================================= */
+
+.wd-notification-wrapper{
+
+position:relative;
+
+}
+
+.wd-notification-box{
+
+position:absolute;
+
+top:65px;
+right:0;
+
+width:350px;
+max-height:420px;
+
+overflow-y:auto;
+
+background:
+rgba(2,6,23,0.98);
+
+border:
+1px solid rgba(0,198,255,0.15);
+
+border-radius:20px;
+
+backdrop-filter:blur(18px);
+
+padding:14px;
+
+display:none;
+
+animation:dropdownAnim .35s ease;
+
+box-shadow:
+0 10px 35px rgba(0,0,0,0.45);
+
+z-index:999999;
+
+}
+
+/* LIGHT MODE */
+
+body.light-theme .wd-notification-box{
+
+background:white;
+
+border:
+1px solid rgba(15,23,42,0.08);
+
+}
+
+@keyframes dropdownAnim{
+
+from{
+opacity:0;
+transform:translateY(-10px);
+}
+
+to{
+opacity:1;
+transform:translateY(0px);
+}
+
+}
+
+.wd-notify-header{
+
+font-size:16px;
+font-weight:700;
+
+color:var(--text-primary);
+
+padding-bottom:10px;
+margin-bottom:10px;
+
+border-bottom:
+1px solid var(--border-color);
+
+}
+
+.wd-notify-item{
+
+display:flex;
+align-items:flex-start;
+gap:12px;
+
+padding:14px;
+
+margin-bottom:10px;
+
+border-radius:14px;
+
+background:var(--card-bg);
+
+border:
+1px solid var(--border-color);
+
+font-size:14px;
+
+color:var(--text-primary);
+
+transition:.3s;
+
+animation:itemFade .35s ease;
+
+}
+
+@keyframes itemFade{
+
+from{
+opacity:0;
+transform:translateY(8px);
+}
+
+to{
+opacity:1;
+transform:translateY(0px);
+}
+
+}
+
+.wd-notify-item:hover{
+
+background:
+rgba(0,198,255,0.08);
+
+transform:translateX(4px);
+
+}
+
+.wd-notify-item i{
+
+color:var(--accent);
+
+margin-top:2px;
+
+}
+
+.wd-empty{
+
+text-align:center;
+
+padding:30px 10px;
+
+color:var(--text-secondary);
+
+font-size:14px;
+
+}
+
+.wd-empty i{
+
+display:block;
+
+font-size:28px;
+
+margin-bottom:12px;
+
+color:var(--accent);
+
+}
+
+
+
+/* =========================================
+   LOGOUT
+========================================= */
+
+.wd-logout{
+
+height:48px;
+
+padding:0 18px;
+
+display:flex;
+align-items:center;
+gap:8px;
+
+border-radius:14px;
+
+text-decoration:none;
+
+background:
+linear-gradient(
+135deg,
+#ef4444,
+#ff0066
+);
+
+color:white;
+
+font-size:13px;
+font-weight:600;
+
+transition:.35s;
+
+}
+
+.wd-logout:hover{
+
+transform:translateY(-3px);
+
+box-shadow:
+0 0 25px rgba(255,0,102,0.35);
+
+color:white;
+
+}
+
+/* =========================================
+   MOBILE
+========================================= */
+
+@media(max-width:992px){
+
+.wd-top-navbar{
+
+left:0;
+
+padding:0 14px;
+
+}
+
+.wd-search{
+display:none;
+}
+
+}
+
+@media(max-width:650px){
+
+.wd-user-email,
+.wd-title span{
+display:none;
+}
+
+.wd-title h4{
+font-size:18px;
+}
+
+.wd-notification-box{
+
+width:290px;
+right:-30px;
+
+}
+
+}
+
+
+/* =========================================
+   PREMIUM LOGOUT MODAL
+========================================= */
+
+.wd-logout-modal{
+
+position:fixed;
+
+top:0;
+left:0;
+
+width:100%;
+height:100%;
+
+background:rgba(0,0,0,0.55);
+
+backdrop-filter:blur(10px);
+
+display:none;
+
+align-items:center;
+justify-content:center;
+
+z-index:99999999;
+
+animation:fadeModal .3s ease;
+
+}
+
+@keyframes fadeModal{
+
+from{
+opacity:0;
+}
+
+to{
+opacity:1;
+}
+
+}
+
+.wd-logout-box{
+
+width:420px;
+
+padding:35px;
+
+border-radius:28px;
+
+background:
+linear-gradient(
+135deg,
+rgba(15,23,42,0.98),
+rgba(2,6,23,0.98)
+);
+
+border:
+1px solid rgba(0,198,255,0.12);
+
+box-shadow:
+0 20px 60px rgba(0,0,0,0.45);
+
+text-align:center;
+
+animation:popupAnim .35s ease;
+
+}
+
+body.light-theme .wd-logout-box{
+
+background:white;
+
+}
+
+@keyframes popupAnim{
+
+from{
+transform:scale(.9) translateY(20px);
+opacity:0;
+}
+
+to{
+transform:scale(1) translateY(0px);
+opacity:1;
+}
+
+}
+
+.wd-logout-icon{
+
+width:90px;
+height:90px;
+
+margin:auto;
+margin-bottom:20px;
+
+border-radius:50%;
+
+display:flex;
+align-items:center;
+justify-content:center;
+
+font-size:34px;
+
+background:
+linear-gradient(
+135deg,
+#ef4444,
+#ff0066
+);
+
+color:white;
+
+box-shadow:
+0 0 35px rgba(255,0,102,0.35);
+
+animation:pulseLogout 2s infinite;
+
+}
+
+@keyframes pulseLogout{
+
+0%{
+transform:scale(1);
+}
+
+50%{
+transform:scale(1.06);
+}
+
+100%{
+transform:scale(1);
+}
+
+}
+
+.wd-logout-box h3{
+
+font-size:28px;
+
+margin-bottom:10px;
+
+color:var(--text-primary);
+
+}
+
+.wd-logout-box p{
+
+color:var(--text-secondary);
+
+font-size:15px;
+
+margin-bottom:28px;
+
+}
+
+.wd-logout-actions{
+
+display:flex;
+
+gap:14px;
+
+justify-content:center;
+
+}
+
+.wd-cancel-btn,
+.wd-confirm-btn{
+
+flex:1;
+
+height:52px;
+
+border:none;
+
+border-radius:16px;
+
+font-size:15px;
+font-weight:600;
+
+cursor:pointer;
+
+transition:.35s;
+
+display:flex;
+align-items:center;
+justify-content:center;
+
+text-decoration:none;
+
+}
+
+.wd-cancel-btn{
+
+background:rgba(255,255,255,0.06);
+
+border:
+1px solid var(--border-color);
+
+color:var(--text-primary);
+
+}
+
+.wd-cancel-btn:hover{
+
+transform:translateY(-3px);
+
+background:rgba(255,255,255,0.1);
+
+}
+
+.wd-confirm-btn{
+
+background:
+linear-gradient(
+135deg,
+#ef4444,
+#ff0066
+);
+
+color:white;
+
+}
+
+.wd-confirm-btn:hover{
+
+transform:translateY(-3px);
+
+box-shadow:
+0 0 25px rgba(255,0,102,0.35);
+
+color:white;
+
+}
+</style>
+
+<!-- ========================================= -->
+<!-- NAVBAR -->
+<!-- ========================================= -->
+
+<nav class="wd-top-navbar">
+
+<!-- LEFT -->
+
+<div class="wd-navbar-left">
+
+<div class="wd-logo">
+
+<i class="fa-solid fa-wave-square"></i>
+
+</div>
+
+<div class="wd-title">
+
+<h4>WhisperData</h4>
+
+<span>AI Powered Analytics Platform</span>
+
+</div>
+
+</div>
+
+<!-- RIGHT -->
+
+<div class="wd-navbar-right">
+
+<!-- SEARCH -->
+
+<div class="wd-search">
+
+<i class="fa-solid fa-magnifying-glass"></i>
+
+<input
+type="text"
+id="globalSearch"
+placeholder="Search datasets, rows, analytics..."
+autocomplete="off">
+
+</div>
+
+<!-- NOTIFICATION -->
+
+<div class="wd-notification-wrapper">
+
+<div class="wd-icon-btn"
+id="notifyBtn">
+
+<i class="fa-solid fa-bell"></i>
+
+<div class="wd-dot"></div>
+
+</div>
+
+<!-- DROPDOWN -->
+
+<div class="wd-notification-box"
+id="notifyBox">
+
+<div class="wd-notify-header">
+
+Notifications
+
+</div>
+
+<div id="notifyContent">
+
+<div class="wd-empty"
+id="emptyNotify">
+
+<i class="fa-solid fa-bell"></i>
+
+No new notifications
+
+</div>
+
+</div>
+
+</div>
+
+</div>
+
+<!-- THEME TOGGLE -->
+
+<div class="wd-icon-btn"
+id="themeToggle">
+
+<i class="fa-solid fa-moon"></i>
+
+</div>
+
+<!-- USER -->
+
+<div class="wd-user">
+<div>
+<div class="wd-user-email">
+
+{{ request.user.email }}
+
+</div>
+
+</div>
+
+</div>
+
+<!-- LOGOUT -->
+
+<!-- LOGOUT BUTTON -->
+
+<a href="{% url 'logout' %}"
+class="wd-logout"
+id="logoutBtn">
+
+<i class="fa-solid fa-right-from-bracket"></i>
+
+Logout
+
+</a>
+
+<!-- ========================================= -->
+<!-- PREMIUM LOGOUT MODAL -->
+<!-- ========================================= -->
+
+<div class="wd-logout-modal"
+id="logoutModal">
+
+<div class="wd-logout-box">
+
+<div class="wd-logout-icon">
+
+<i class="fa-solid fa-power-off"></i>
+
+</div>
+
+<h3>Confirm Logout</h3>
+
+<p>
+Are you sure you want to log out from WhisperData?
+</p>
+
+<div class="wd-logout-actions">
+
+<button class="wd-cancel-btn"
+id="cancelLogout">
+
+Cancel
+
+</button>
+
+<a href="{% url 'logout' %}"
+class="wd-confirm-btn">
+
+Logout
+
+</a>
+
+</div>
+
+</div>
+
+</div>
+
+</nav>
+
+<!-- SAFE SPACE -->
+
+<div style="height:78px;"></div>
+
+<script>
+
+/* =========================================
+   WHISPERDATA PREMIUM SYSTEM
+========================================= */
+
+document.addEventListener('DOMContentLoaded', function(){
+
+/* =========================================
+   ELEMENTS
+========================================= */
+
+const notifyBtn =
+document.getElementById('notifyBtn');
+
+const notifyBox =
+document.getElementById('notifyBox');
+
+const notifyContent =
+document.getElementById('notifyContent');
+
+const themeToggle =
+document.getElementById('themeToggle');
+
+const body = document.body;
+
+/* =========================================
+   THEME LOAD
+========================================= */
+
+const savedTheme =
+localStorage.getItem('wd-theme');
+
+if(savedTheme === 'light'){
+
+body.classList.add('light-theme');
+
+themeToggle.innerHTML =
+'<i class="fa-solid fa-sun"></i>';
+
+}else{
+
+body.classList.remove('light-theme');
+
+themeToggle.innerHTML =
+'<i class="fa-solid fa-moon"></i>';
+
+}
+
+/* =========================================
+   THEME TOGGLE
+========================================= */
+
+themeToggle.addEventListener('click', function(){
+
+/* SWITCH THEME */
+
+body.classList.toggle('light-theme');
+
+/* REMOVE OLD THEME NOTIFICATIONS */
+
+const oldThemeNotifications =
+document.querySelectorAll('.theme-notification');
+
+oldThemeNotifications.forEach(item=>{
+item.remove();
+});
+
+/* LIGHT MODE */
+
+if(body.classList.contains('light-theme')){
+
+localStorage.setItem(
+'wd-theme',
+'light'
+);
+
+themeToggle.innerHTML =
+'<i class="fa-solid fa-sun"></i>';
+
+addNotification(
+'Light mode activated',
+'fa-sun',
+'theme-notification'
+);
+
+}
+
+/* DARK MODE */
+
+else{
+
+localStorage.setItem(
+'wd-theme',
+'dark'
+);
+
+themeToggle.innerHTML =
+'<i class="fa-solid fa-moon"></i>';
+
+addNotification(
+'Dark mode activated',
+'fa-moon',
+'theme-notification'
+);
+
+}
+
+});
+
+/* =========================================
+   NOTIFICATION TOGGLE
+========================================= */
+
+notifyBtn.addEventListener('click', function(e){
+
+e.stopPropagation();
+
+notifyBox.style.display =
+notifyBox.style.display === 'block'
+? 'none'
+: 'block';
+
+});
+
+/* prevent close inside */
+
+notifyBox.addEventListener('click', function(e){
+
+e.stopPropagation();
+
+});
+
+/* close outside */
+
+document.addEventListener('click', function(){
+
+notifyBox.style.display = 'none';
+
+});
+
+/* =========================================
+   GLOBAL NOTIFICATION FUNCTION
+========================================= */
+
+window.addNotification = function(
+
+message,
+icon='fa-circle-info',
+extraClass=''
+
+){
+
+/* remove empty */
+
+const empty =
+document.getElementById('emptyNotify');
+
+if(empty){
+
+empty.remove();
+
+}
+
+/* create item */
+
+const item =
+document.createElement('div');
+
+item.className =
+`wd-notify-item ${extraClass}`;
+
+item.innerHTML = `
+
+<i class="fa-solid ${icon}"></i>
+
+<div>${message}</div>
+
+`;
+
+/* add top */
+
+notifyContent.prepend(item);
+
+/* animate dot */
+
+const dot =
+document.querySelector('.wd-dot');
+
+dot.style.background = '#22c55e';
+
+};
+
+
+/* =========================================
+   AI INSIGHT
+========================================= */
+
+window.aiInsightGenerated = function(title){
+
+addNotification(
+`AI Insight generated for ${title}`,
+'fa-brain'
+);
+
+};
+
+/* =========================================
+   LOGOUT MODAL
+========================================= */
+
+const logoutBtn =
+document.getElementById('logoutBtn');
+
+const logoutModal =
+document.getElementById('logoutModal');
+
+const cancelLogout =
+document.getElementById('cancelLogout');
+
+/* open modal */
+
+logoutBtn.addEventListener('click', function(e){
+
+e.preventDefault();
+
+logoutModal.style.display = 'flex';
+
+});
+
+/* close modal */
+
+cancelLogout.addEventListener('click', function(){
+
+logoutModal.style.display = 'none';
+
+});
+
+/* close outside */
+
+logoutModal.addEventListener('click', function(e){
+
+if(e.target === logoutModal){
+
+logoutModal.style.display = 'none';
+
+}
+
+});
+
+});
+
+
+
+/* =========================================
+   GLOBAL SEARCH SYSTEM
+========================================= */
+
+const globalSearch =
+document.getElementById('globalSearch');
+
+if(globalSearch){
+
+globalSearch.addEventListener('input', function(){
+
+const value =
+this.value.toLowerCase().trim();
+
+/* =========================================
+   CONNECT WITH DATASET SEARCH
+========================================= */
+
+const datasetSearch =
+document.getElementById('search');
+
+if(datasetSearch){
+
+datasetSearch.value = value;
+
+/* trigger existing filtering */
+
+if(typeof applyAll === 'function'){
+
+applyAll();
+
+}
+
+}
+
+/* =========================================
+   FILTER DATASET CARDS ONLY
+========================================= */
+
+const datasetCards =
+document.querySelectorAll('.dataset-card');
+
+datasetCards.forEach(card=>{
+
+const text =
+card.innerText.toLowerCase();
+
+if(text.includes(value)){
+
+card.style.display = '';
+
+}else{
+
+card.style.display =
+value ? 'none' : '';
+
+}
+
+});
+
+/* =========================================
+   KEEP FOOTER BOTTOM
+========================================= */
+
+document.body.style.minHeight = '100vh';
+
+document.body.style.display = 'flex';
+
+document.body.style.flexDirection = 'column';
+
+const main =
+document.querySelector('.main');
+
+if(main){
+
+main.style.flex = '1';
+
+}
+
+});
+
+}
+</script>

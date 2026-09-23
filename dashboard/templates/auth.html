@@ -1,0 +1,898 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>DataWhisper Auth</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+
+
+<style>
+
+/* =========================================
+   BODY
+========================================= */
+
+body{
+margin:0;
+min-height:100vh;
+font-family:'Segoe UI';
+background:#0b0f19;
+overflow-x:hidden;
+color:white;
+display:flex;
+justify-content:center;
+align-items:center;
+position:relative;
+padding:100px 20px;
+}
+
+/* =========================================
+   BACKGROUND BLOBS
+========================================= */
+
+.bg-glow{
+position:absolute;
+width:420px;
+height:420px;
+background:radial-gradient(circle,#00c6ff55,transparent);
+filter:blur(90px);
+animation:float 8s infinite alternate;
+z-index:0;
+}
+
+.bg-glow:nth-child(1){
+top:-120px;
+left:-120px;
+}
+
+.bg-glow:nth-child(2){
+bottom:-120px;
+right:-120px;
+animation-delay:2s;
+}
+
+@keyframes float{
+
+0%{
+transform:translate(0,0) scale(1);
+}
+
+100%{
+transform:translate(120px,80px) scale(1.2);
+}
+
+}
+
+/* =========================================
+   CONTAINER
+========================================= */
+
+.container-box{
+
+width:850px;
+min-height:560px;
+
+background:rgba(255,255,255,0.05);
+
+backdrop-filter:blur(20px);
+
+border-radius:28px;
+
+display:flex;
+
+overflow:hidden;
+
+box-shadow:
+0 0 40px rgba(0,198,255,0.18),
+0 20px 80px rgba(0,0,0,0.35);
+
+position:relative;
+
+transition:0.5s;
+
+z-index:2;
+
+border:
+1px solid rgba(255,255,255,0.08);
+
+}
+
+/* =========================================
+   LEFT PANEL
+========================================= */
+
+.left{
+
+width:50%;
+
+padding:42px;
+
+display:flex;
+
+flex-direction:column;
+
+justify-content:center;
+
+position:relative;
+
+}
+
+.title{
+
+font-size:34px;
+font-weight:800;
+
+background:
+linear-gradient(
+90deg,
+#00c6ff,
+#0072ff
+);
+
+-webkit-background-clip:text;
+-webkit-text-fill-color:transparent;
+
+margin-bottom:8px;
+
+}
+
+.subtitle{
+
+color:#94a3b8;
+
+margin-bottom:22px;
+
+font-size:14px;
+
+}
+
+/* =========================================
+   FORMS
+========================================= */
+
+.form-box{
+
+display:none;
+
+flex-direction:column;
+
+gap:12px;
+
+animation:fadeSlide .4s ease;
+
+}
+
+.form-box.active{
+display:flex;
+}
+
+@keyframes fadeSlide{
+
+from{
+opacity:0;
+transform:translateY(10px);
+}
+
+to{
+opacity:1;
+transform:translateY(0);
+}
+
+}
+
+/* =========================================
+   INPUTS
+========================================= */
+
+input{
+
+padding:13px 14px;
+
+border:none;
+
+border-radius:12px;
+
+outline:none;
+
+background:#1b2233;
+
+color:white;
+
+transition:0.3s;
+
+font-size:14px;
+
+border:
+1px solid transparent;
+
+}
+
+input:focus{
+
+border-color:#00c6ff;
+
+box-shadow:
+0 0 18px rgba(0,198,255,0.25);
+
+}
+
+/* =========================================
+   MAIN BUTTON
+========================================= */
+
+.btn-main{
+
+background:
+linear-gradient(
+45deg,
+#00c6ff,
+#0072ff
+);
+
+border:none;
+
+padding:13px;
+
+border-radius:12px;
+
+color:white;
+
+transition:0.35s;
+
+font-weight:700;
+
+font-size:14px;
+
+}
+
+.btn-main:hover{
+
+transform:translateY(-2px);
+
+box-shadow:
+0 0 24px rgba(0,198,255,0.45);
+
+}
+
+/* =========================================
+   RIGHT PANEL
+========================================= */
+
+.right{
+
+width:50%;
+
+background:
+linear-gradient(
+135deg,
+#00c6ff18,
+#0072ff18
+);
+
+display:flex;
+
+flex-direction:column;
+
+justify-content:center;
+
+align-items:center;
+
+padding:40px;
+
+text-align:center;
+
+position:relative;
+
+overflow:hidden;
+
+}
+
+.right::before{
+
+content:'';
+
+position:absolute;
+
+width:280px;
+height:280px;
+
+background:
+radial-gradient(circle,
+rgba(0,198,255,0.22),
+transparent 70%);
+
+border-radius:50%;
+
+animation:pulse 5s infinite;
+
+}
+
+@keyframes pulse{
+
+0%,100%{
+transform:scale(1);
+opacity:1;
+}
+
+50%{
+transform:scale(1.1);
+opacity:.6;
+}
+
+}
+
+.right h2{
+
+font-size:30px;
+
+font-weight:700;
+
+z-index:2;
+
+}
+
+.right p{
+
+color:#cbd5e1;
+
+z-index:2;
+
+}
+
+/* =========================================
+   TOGGLE BUTTON
+========================================= */
+
+.toggle-btn{
+
+margin-top:18px;
+
+padding:12px 24px;
+
+border:
+1px solid #00c6ff;
+
+border-radius:30px;
+
+cursor:pointer;
+
+transition:0.35s;
+
+z-index:2;
+
+font-weight:600;
+
+}
+
+.toggle-btn:hover{
+
+background:#00c6ff;
+
+transform:translateY(-2px);
+
+box-shadow:
+0 0 20px rgba(0,198,255,0.45);
+
+}
+
+/* =========================================
+   PASSWORD
+========================================= */
+
+.password-wrapper{
+position:relative;
+}
+
+.show-btn{
+
+position:absolute;
+
+right:12px;
+top:50%;
+
+transform:translateY(-50%);
+
+background:none;
+
+border:none;
+
+color:#00c6ff;
+
+font-size:12px;
+
+cursor:pointer;
+
+font-weight:bold;
+
+}
+
+.strength-box{
+
+font-size:13px;
+
+margin-top:-4px;
+
+transition:0.3s;
+
+}
+
+.suggestion{
+
+font-size:12px;
+
+color:#94a3b8;
+
+line-height:1.5;
+
+}
+
+/* =========================================
+   PASSWORD ACTIONS
+========================================= */
+
+.password-actions{
+
+display:flex;
+
+gap:10px;
+
+margin-top:6px;
+
+}
+
+.password-actions button{
+
+flex:1;
+
+padding:11px;
+
+border:none;
+
+border-radius:12px;
+
+cursor:pointer;
+
+font-size:13px;
+
+font-weight:700;
+
+transition:0.35s;
+
+}
+
+.generate-btn{
+
+background:
+linear-gradient(
+45deg,
+#00c6ff,
+#0072ff
+);
+
+color:white;
+
+}
+
+.copy-btn{
+
+background:
+linear-gradient(
+45deg,
+#10b981,
+#059669
+);
+
+color:white;
+
+}
+
+.password-actions button:hover{
+
+transform:translateY(-2px);
+
+filter:brightness(1.05);
+
+}
+
+/* =========================================
+   FOOTER
+========================================= */
+
+.footer{
+
+position:fixed;
+
+bottom:0;
+left:0;
+
+width:100%;
+
+padding:14px 28px;
+
+display:flex;
+
+justify-content:space-between;
+
+align-items:center;
+
+background:
+rgba(15,23,42,0.72);
+
+backdrop-filter:blur(20px);
+
+border-top:
+1px solid rgba(255,255,255,0.08);
+
+font-size:13px;
+
+color:#cbd5e1;
+
+z-index:999;
+
+}
+
+/* =========================================
+   BRAND
+========================================= */
+
+.footer .brand{
+
+font-weight:700;
+
+font-size:15px;
+
+background:
+linear-gradient(
+90deg,
+#00c6ff,
+#0072ff
+);
+
+-webkit-background-clip:text;
+-webkit-text-fill-color:transparent;
+
+}
+
+/* =========================================
+   LIVE STATS
+========================================= */
+
+.live-stats{
+
+display:flex;
+
+gap:24px;
+
+align-items:center;
+
+}
+
+.stat-box{
+
+text-align:center;
+
+padding:8px 14px;
+
+border-radius:14px;
+
+background:
+rgba(255,255,255,0.04);
+
+border:
+1px solid rgba(255,255,255,0.06);
+
+transition:0.35s;
+
+min-width:90px;
+
+}
+
+.stat-box:hover{
+
+transform:translateY(-3px);
+
+background:
+rgba(0,198,255,0.08);
+
+box-shadow:
+0 0 18px rgba(0,198,255,0.18);
+
+}
+
+.stat-box small{
+
+display:block;
+
+font-size:11px;
+
+color:#94a3b8;
+
+margin-bottom:4px;
+
+}
+
+.stat-box span{
+
+font-size:15px;
+
+font-weight:700;
+
+color:#00c6ff;
+
+}
+
+/* =========================================
+   FOOTER LINKS
+========================================= */
+
+.footer-links a{
+
+color:#94a3b8;
+
+text-decoration:none;
+
+margin-left:12px;
+
+transition:0.3s;
+
+}
+
+.footer-links a:hover{
+color:#00c6ff;
+}
+
+/* =========================================
+   MOBILE
+========================================= */
+
+@media(max-width:900px){
+
+body{
+padding:120px 15px 140px;
+}
+
+.container-box{
+
+width:100%;
+
+flex-direction:column;
+
+min-height:auto;
+
+}
+
+.left,
+.right{
+width:100%;
+}
+
+.right{
+padding:35px;
+}
+
+.footer{
+
+flex-direction:column;
+
+gap:14px;
+
+padding:16px;
+
+text-align:center;
+
+}
+
+.live-stats{
+flex-wrap:wrap;
+justify-content:center;
+}
+
+}
+
+</style>
+</head>
+
+<body>
+
+{% include 'navbar.html' %}
+
+<div class="bg-glow"></div>
+<div class="bg-glow"></div>
+
+<div class="container-box">
+
+<!-- LEFT -->
+
+<div class="left">
+
+<h2 class="title">DataWhisper</h2>
+
+<p class="subtitle">
+Smart Data Intelligence Platform
+</p>
+
+<!-- LOGIN -->
+
+<form method="POST"
+id="loginForm"
+class="form-box active">
+
+{% csrf_token %}
+
+<input type="hidden"
+name="action"
+value="login">
+
+<input type="email"
+name="email"
+placeholder="Email Address"
+required>
+
+<input type="password"
+name="password"
+placeholder="Password"
+required>
+
+<button class="btn-main">
+Login
+</button>
+
+</form>
+
+<!-- SIGNUP -->
+
+<form method="POST"
+id="signupForm"
+class="form-box">
+
+{% csrf_token %}
+
+<input type="hidden"
+name="action"
+value="signup">
+
+<input type="text"
+name="first_name"
+placeholder="First Name"
+required>
+
+<input type="text"
+name="last_name"
+placeholder="Last Name"
+required>
+
+<input type="email"
+name="email"
+placeholder="Email Address"
+required>
+
+<div class="password-wrapper">
+
+<input type="password"
+id="signupPassword"
+name="password"
+placeholder="Create Strong Password"
+required
+style="width:100%; padding-right:80px;">
+
+<button type="button"
+class="show-btn"
+id="togglePassword">
+
+SHOW
+
+</button>
+
+</div>
+
+<div class="strength-box"
+id="strengthBox">
+
+Password strength: —
+
+</div>
+
+<div class="suggestion">
+
+Suggestion:
+Use uppercase, lowercase, numbers & symbols.
+
+</div>
+
+<div class="password-actions">
+
+<button type="button"
+class="generate-btn"
+id="generatePassword">
+
+Generate Password
+
+</button>
+
+<button type="button"
+class="copy-btn"
+id="copyPassword">
+
+Copy
+
+</button>
+
+</div>
+
+<button class="btn-main"
+style="margin-top:10px;">
+
+Create Account
+
+</button>
+
+</form>
+
+</div>
+
+<!-- RIGHT -->
+
+<div class="right">
+
+<h2 id="modeText">
+Welcome Back
+</h2>
+
+<p id="modeDesc">
+Login to access your analytics dashboard
+</p>
+
+<div class="toggle-btn"
+onclick="toggleMode()">
+
+Switch Mode
+
+</div>
+
+</div>
+
+</div>
+
+<!-- FOOTER -->
+
+<footer class="footer">
+
+<div class="brand">
+DataWhisper
+</div>
+
+<div class="live-stats">
+
+<div class="stat-box">
+<small>Users</small>
+<span id="users">0</span>
+</div>
+
+<div class="stat-box">
+<small>Datasets</small>
+<span id="datasets">0</span>
+</div>
+
+<div class="stat-box">
+<small>Insights</small>
+<span id="insights">0</span>
+</div>
+
+</div>
+
+<div class="footer-links">
+
+<a href="#">Privacy</a>
+
+<a href="#">Terms</a>
+
+<a href="#">Support</a>
+
+</div>
+
+</footer>
+
+
+</body>
+</html>
